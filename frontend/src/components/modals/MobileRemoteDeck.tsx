@@ -147,7 +147,8 @@ export function MobileRemoteDeck({ abierto, onClose }: MobileRemoteDeckProps) {
     return () => window.removeEventListener('devicemotion', onMotion);
   }, [shakeActivo, abierto]);
 
-  // Pointer Events unificados (funciona tanto con dedo en celular como con raton en PC)
+  const deltaAcumRef = useRef<{ dx: number; dy: number; rafId: number | null }>({ dx: 0, dy: 0, rafId: null });
+
   const onPadPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     pointerRef.current = { x: e.clientX, y: e.clientY, time: Date.now(), active: true };
@@ -157,10 +158,23 @@ export function MobileRemoteDeck({ abierto, onClose }: MobileRemoteDeckProps) {
     if (!pointerRef.current || !pointerRef.current.active) return;
     const dx = (e.clientX - pointerRef.current.x) * sensibilidad;
     const dy = (e.clientY - pointerRef.current.y) * sensibilidad;
-    if (Math.abs(dx) > 0.3 || Math.abs(dy) > 0.3) {
-      enviarAccionHost({ tipo: 'mouse_move', dx, dy });
-      pointerRef.current.x = e.clientX;
-      pointerRef.current.y = e.clientY;
+    pointerRef.current.x = e.clientX;
+    pointerRef.current.y = e.clientY;
+
+    deltaAcumRef.current.dx += dx;
+    deltaAcumRef.current.dy += dy;
+
+    if (deltaAcumRef.current.rafId === null) {
+      deltaAcumRef.current.rafId = requestAnimationFrame(() => {
+        const sendDx = Math.round(deltaAcumRef.current.dx);
+        const sendDy = Math.round(deltaAcumRef.current.dy);
+        deltaAcumRef.current.dx = 0;
+        deltaAcumRef.current.dy = 0;
+        deltaAcumRef.current.rafId = null;
+        if (sendDx !== 0 || sendDy !== 0) {
+          enviarAccionHost({ tipo: 'mouse_move', dx: sendDx, dy: sendDy });
+        }
+      });
     }
   };
 

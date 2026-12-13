@@ -6,6 +6,9 @@ import { voice } from '../../utils/voiceEngine';
 import { getBackendUrls } from '../../services/config';
 import { VoiceSelectorHUD, type VozItemHUD } from './VoiceSelectorHUD';
 import { MobileRemoteDeck } from '../modals/MobileRemoteDeck';
+import { SystemMonitorModal } from '../modals/SystemMonitorModal';
+import { LiveTouchScreenModal } from '../modals/LiveTouchScreenModal';
+import { SuperCommandHub } from '../modals/SuperCommandHub';
 
 interface LeftCorePanelProps {
   conectado: boolean;
@@ -31,6 +34,20 @@ export function LeftCorePanel({
   const [volumen, setVolumen] = useState(75);
   const [sonidoHud, setSonidoHud] = useState(true);
   const [mandoMovilAbierto, setMandoMovilAbierto] = useState(false);
+    const [monitorPcAbierto, setMonitorPcAbierto] = useState(false);
+  const [pantallaVivaAbierta, setPantallaVivaAbierta] = useState(false);
+  const [urlVivaReciente, setUrlVivaReciente] = useState('');
+
+  useEffect(() => {
+    const handler = (ev: Event) => {
+      const custom = ev as CustomEvent<{ etiqueta?: string }>;
+      setUrlVivaReciente(custom.detail?.etiqueta || '');
+      setPantallaVivaAbierta(true);
+    };
+    window.addEventListener('harvis:open-live-screen', handler);
+    return () => window.removeEventListener('harvis:open-live-screen', handler);
+  }, []);
+  const [superHubAbierto, setSuperHubAbierto] = useState(false);
   const [vozSeleccionada, setVozSeleccionada] = useState(voice.vozId);
   const [velocidad, setVelocidad] = useState(voice.velocidad);
   const [catalogoVoces, setCatalogoVoces] = useState<Record<string, VozItemHUD>>({
@@ -39,7 +56,7 @@ export function LeftCorePanel({
       nombre: 'Lorenzo - Voz Chilena Natural',
       motor: 'edge',
       categoria: 'chilenas',
-      tag: 'Chile',
+      tag: 'Chile Real',
     },
   });
 
@@ -56,7 +73,7 @@ export function LeftCorePanel({
               nombre: info.nombre,
               motor: info.motor,
               categoria: info.categoria || 'chilenas',
-              tag: info.tag || 'Chile',
+              tag: info.tag || 'Chile Real',
               favorita: Boolean(info.favorita),
             };
           });
@@ -91,7 +108,7 @@ export function LeftCorePanel({
   const handleCambiarVoz = (nuevaVoz: string) => {
     setVozSeleccionada(nuevaVoz);
     voice.setVoz(nuevaVoz);
-    voice.hablar('SincronizaciÃ³n vocal completada. Todos los sistemas listos.', true);
+    voice.hablar('Sincronización vocal completada. Todos los sistemas listos.', true);
   };
 
   const handleEliminarVoz = async (idAEliminar: string) => {
@@ -114,9 +131,7 @@ export function LeftCorePanel({
           voice.setVoz(siguiente);
         }
       }
-    } catch {
-      // Silencioso
-    }
+    } catch {}
   };
 
   const handleCambiarVelocidad = (nuevaVel: string) => {
@@ -126,9 +141,9 @@ export function LeftCorePanel({
   };
 
   return (
-    <aside className="hud-panel" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.75rem', overflowY: 'auto' }}>
+    <aside className="hud-panel" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.7rem', overflowY: 'auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600, letterSpacing: '0.08em' }}>NÃšCLEO</span>
+        <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600, letterSpacing: '0.08em' }}>NÚCLEO</span>
         <span style={{
           fontSize: '0.66rem',
           padding: '3px 9px',
@@ -138,7 +153,7 @@ export function LeftCorePanel({
           color: colorEstado,
           fontWeight: 600
         }}>
-          &bull; {hablando ? 'HABLANDO...' : estadoSistema}
+          ● {hablando ? 'HABLANDO...' : estadoSistema}
         </span>
       </div>
 
@@ -147,15 +162,15 @@ export function LeftCorePanel({
         <div
           onClick={onToggleVoz}
           title="Tocar para hablar con H.A.R.V.I.S."
-          style={{ position: 'relative', width: '134px', height: '134px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+          style={{ position: 'relative', width: '130px', height: '130px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
         >
-          <div className="ring-outer" style={{ position: 'absolute', width: '130px', height: '130px', borderRadius: '50%', border: '1px dashed var(--border-strong)' }} />
-          <div className="ring-inner" style={{ position: 'absolute', width: '106px', height: '106px', borderRadius: '50%', borderTop: `2px solid ${colorEstado}`, borderBottom: `2px solid ${colorEstado}`, borderLeft: '2px solid transparent', borderRight: '2px solid transparent' }} />
+          <div className="ring-outer" style={{ position: 'absolute', width: '126px', height: '126px', borderRadius: '50%', border: '1px dashed var(--border-strong)' }} />
+          <div className="ring-inner" style={{ position: 'absolute', width: '102px', height: '102px', borderRadius: '50%', borderTop: `2px solid ${colorEstado}`, borderBottom: `2px solid ${colorEstado}`, borderLeft: '2px solid transparent', borderRight: '2px solid transparent' }} />
           <div
             className={conectado ? 'core-pulse' : ''}
             style={{
-              width: '78px',
-              height: '78px',
+              width: '76px',
+              height: '76px',
               borderRadius: '50%',
               border: '1px solid var(--border-strong)',
               display: 'flex',
@@ -183,7 +198,7 @@ export function LeftCorePanel({
       </div>
 
       {/* Selector de Voz HUD Responsivo */}
-      <div style={{ background: 'var(--bg-card)', padding: '0.75rem', borderRadius: '12px', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+      <div style={{ background: 'var(--bg-card)', padding: '0.72rem', borderRadius: '12px', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Identidad Vocal</span>
           <div style={{ display: 'flex', gap: '4px' }}>
@@ -205,7 +220,7 @@ export function LeftCorePanel({
             </button>
             <button
               type="button"
-              onClick={() => voice.hablar('Prueba de voz natural completada. Sistemas en lÃ­nea.', true)}
+              onClick={() => voice.hablar('Prueba de voz natural completada. Sistemas en línea.', true)}
               style={{
                 background: 'var(--accent-soft)',
                 border: '1px solid var(--accent)',
@@ -231,12 +246,11 @@ export function LeftCorePanel({
           onAbrirEstudio={onOpenVoiceStudio}
         />
 
-        {/* Cadencia natural */}
         <div style={{ display: 'flex', gap: '4px' }}>
           {[
             { id: '-5%', label: 'Pausado' },
             { id: '+2%', label: 'Natural' },
-            { id: '+12%', label: 'Ãgil' },
+            { id: '+12%', label: 'Ágil' },
           ].map((t) => (
             <button
               key={t.id}
@@ -261,7 +275,7 @@ export function LeftCorePanel({
       </div>
 
       {/* Volumen Host */}
-      <div style={{ background: 'var(--bg-card)', padding: '0.75rem', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
+      <div style={{ background: 'var(--bg-card)', padding: '0.7rem', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.68rem', marginBottom: '4px' }}>
           <span style={{ color: 'var(--text-secondary)' }}>Volumen Host</span>
           <span style={{ color: 'var(--accent)', fontFamily: 'var(--font-mono)' }}>{volumen}%</span>
@@ -277,8 +291,72 @@ export function LeftCorePanel({
         />
       </div>
 
-      <button type="button" onClick={() => setMandoMovilAbierto(true)} style={{ width: '100%', padding: '0.58rem', background: 'linear-gradient(135deg, rgba(234,179,8,0.18), rgba(234,179,8,0.06))', border: '1px solid var(--accent)', borderRadius: '10px', color: 'var(--accent)', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>Mando Remoto PC / Touchpad</button>
+      {/* Accesos Directos: Mando Remoto 60FPS + Monitor Hardware CPU/Temp/GPU */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+        <button
+          type="button"
+          onClick={() => setMandoMovilAbierto(true)}
+          style={{
+            width: '100%',
+            padding: '0.55rem',
+            background: 'linear-gradient(135deg, rgba(234,179,8,0.18), rgba(234,179,8,0.06))',
+            border: '1px solid var(--accent)',
+            borderRadius: '10px',
+            color: 'var(--accent)',
+            fontSize: '0.73rem',
+            fontWeight: 700,
+            cursor: 'pointer'
+          }}
+        >
+          Mando Remoto PC / Touchpad
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMonitorPcAbierto(true)}
+          style={{
+            width: '100%',
+            padding: '0.52rem',
+            background: 'rgba(56, 189, 248, 0.12)',
+            border: '1px solid rgba(56, 189, 248, 0.45)',
+            borderRadius: '10px',
+            color: '#38bdf8',
+            fontSize: '0.72rem',
+            fontWeight: 700,
+            cursor: 'pointer'
+          }}
+        >
+          Monitor PC (CPU / Temp / GPU)
+        </button>
+      </div>
+
       <MobileRemoteDeck abierto={mandoMovilAbierto} onClose={() => setMandoMovilAbierto(false)} />
+      <SystemMonitorModal abierto={monitorPcAbierto} onClose={() => setMonitorPcAbierto(false)} />
+      <button
+        type="button"
+        onClick={() => setPantallaVivaAbierta(true)}
+        style={{
+          width: '100%',
+          padding: '0.52rem',
+          background: 'linear-gradient(90deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.16))',
+          border: '1px solid #38bdf8',
+          borderRadius: '10px',
+          color: '#38bdf8',
+          fontSize: '0.73rem',
+          fontWeight: 800,
+          cursor: 'pointer',
+        }}
+      >
+        Pantalla PC en Vivo (Touch)
+      </button>
+      <LiveTouchScreenModal
+        abierto={pantallaVivaAbierta}
+        onClose={() => setPantallaVivaAbierta(false)}
+        urlReciente={urlVivaReciente}
+      />
+      <button type="button" onClick={() => setSuperHubAbierto(true)} style={{ width: '100%', padding: '0.5rem', background: 'rgba(16, 185, 129, 0.14)', border: '1px solid rgba(16, 185, 129, 0.45)', borderRadius: '10px', color: '#10b981', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}>Apps, Archivos &amp; Gaming Booster</button>
+      <SuperCommandHub abierto={superHubAbierto} onClose={() => setSuperHubAbierto(false)} />
+
       <div style={{ display: 'flex', gap: '0.5rem' }}>
         <button
           type="button"
@@ -289,7 +367,7 @@ export function LeftCorePanel({
           }}
           style={{
             flex: 1,
-            padding: '0.5rem',
+            padding: '0.48rem',
             background: 'var(--bg-card)',
             border: '1px solid var(--border-subtle)',
             borderRadius: '9px',
@@ -303,10 +381,10 @@ export function LeftCorePanel({
         </button>
         <button
           type="button"
-          onClick={() => onEjecutarComando('diagnÃ³stico completo del sistema')}
+          onClick={() => onEjecutarComando('diagnóstico completo del sistema')}
           style={{
             flex: 1,
-            padding: '0.5rem',
+            padding: '0.48rem',
             background: 'var(--accent)',
             border: 'none',
             borderRadius: '9px',
@@ -317,7 +395,7 @@ export function LeftCorePanel({
             cursor: 'pointer'
           }}
         >
-          DiagnÃ³stico
+          Diagnóstico
         </button>
       </div>
     </aside>

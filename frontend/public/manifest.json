@@ -1,0 +1,9 @@
+{
+  "name": "H.A.R.V.I.S. Control Total",
+  "short_name": "HARVIS",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "orientation": "any"
+}

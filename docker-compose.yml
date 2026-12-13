@@ -1,7 +1,8 @@
-﻿services:
+services:
   backend:
     build: ./backend
     container_name: harviesdos_backend
+    restart: unless-stopped
     ports:
       - "8005:8000"
     volumes:
@@ -15,6 +16,7 @@
   frontend:
     build: ./frontend
     container_name: harviesdos_frontend
+    restart: unless-stopped
     ports:
       - "5175:5173"
     volumes:
