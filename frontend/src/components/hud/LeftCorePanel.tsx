@@ -1,9 +1,11 @@
-﻿import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { EstadoCore } from '../../types/harvis';
 import { CyberIcon } from '../icons/CyberIcon';
 import { sfx } from '../../utils/soundEngine';
-import { voice, type VozOption } from '../../utils/voiceEngine';
+import { voice } from '../../utils/voiceEngine';
 import { getBackendUrls } from '../../services/config';
+import { VoiceSelectorHUD, type VozItemHUD } from './VoiceSelectorHUD';
+import { MobileRemoteDeck } from '../modals/MobileRemoteDeck';
 
 interface LeftCorePanelProps {
   conectado: boolean;
@@ -28,14 +30,18 @@ export function LeftCorePanel({
 }: LeftCorePanelProps) {
   const [volumen, setVolumen] = useState(75);
   const [sonidoHud, setSonidoHud] = useState(true);
+  const [mandoMovilAbierto, setMandoMovilAbierto] = useState(false);
   const [vozSeleccionada, setVozSeleccionada] = useState(voice.vozId);
   const [velocidad, setVelocidad] = useState(voice.velocidad);
-  const [listaVoces, setListaVoces] = useState<VozOption[]>([
-    { id: 'es-ES-AlvaroNeural', nombre: 'Álvaro — Estilo J.A.R.V.I.S. (Cine)', motor: 'edge' },
-    { id: 'es-MX-JorgeNeural', nombre: 'Jorge — Narrador Cinematográfico', motor: 'edge' },
-    { id: 'es-CL-LorenzoNeural', nombre: 'Lorenzo — Voz Natural Chile', motor: 'edge' },
-    { id: 'es-CL-CatalinaNeural', nombre: 'Catalina — Estilo F.R.I.D.A.Y.', motor: 'edge' },
-  ]);
+  const [catalogoVoces, setCatalogoVoces] = useState<Record<string, VozItemHUD>>({
+    'edge:es-CL-LorenzoNeural': {
+      id: 'edge:es-CL-LorenzoNeural',
+      nombre: 'Lorenzo - Voz Chilena Natural',
+      motor: 'edge',
+      categoria: 'chilenas',
+      tag: 'Chile',
+    },
+  });
 
   const cargarVoces = useCallback(() => {
     const { apiUrl } = getBackendUrls();
@@ -43,13 +49,27 @@ export function LeftCorePanel({
       .then((r) => r.json())
       .then((data) => {
         if (data.voces) {
-          const arr: VozOption[] = Object.entries(data.voces).map(([id, info]) => ({
-            id,
-            nombre: (info as { nombre: string }).nombre,
-            motor: (info as { motor: string }).motor,
-          }));
-          setListaVoces(arr);
-          setVozSeleccionada(voice.vozId);
+          const mapa: Record<string, VozItemHUD> = {};
+          Object.entries(data.voces).forEach(([id, info]: [string, any]) => {
+            mapa[id] = {
+              id,
+              nombre: info.nombre,
+              motor: info.motor,
+              categoria: info.categoria || 'chilenas',
+              tag: info.tag || 'Chile',
+              favorita: Boolean(info.favorita),
+            };
+          });
+          setCatalogoVoces(mapa);
+          if (mapa[voice.vozId]) {
+            setVozSeleccionada(voice.vozId);
+          } else {
+            const primera = Object.keys(mapa)[0];
+            if (primera) {
+              setVozSeleccionada(primera);
+              voice.setVoz(primera);
+            }
+          }
         }
       })
       .catch(() => {});
@@ -71,7 +91,32 @@ export function LeftCorePanel({
   const handleCambiarVoz = (nuevaVoz: string) => {
     setVozSeleccionada(nuevaVoz);
     voice.setVoz(nuevaVoz);
-    voice.hablar('Sincronización vocal completada. Todos los sistemas listos.', true);
+    voice.hablar('SincronizaciÃ³n vocal completada. Todos los sistemas listos.', true);
+  };
+
+  const handleEliminarVoz = async (idAEliminar: string) => {
+    if (!idAEliminar) return;
+    try {
+      const { apiUrl } = getBackendUrls();
+      await fetch(`${apiUrl}/voces/eliminar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ voz_id: idAEliminar }),
+      });
+      const copia = { ...catalogoVoces };
+      delete copia[idAEliminar];
+      setCatalogoVoces(copia);
+
+      if (idAEliminar === vozSeleccionada) {
+        const siguiente = Object.keys(copia)[0] || '';
+        if (siguiente) {
+          setVozSeleccionada(siguiente);
+          voice.setVoz(siguiente);
+        }
+      }
+    } catch {
+      // Silencioso
+    }
   };
 
   const handleCambiarVelocidad = (nuevaVel: string) => {
@@ -83,7 +128,7 @@ export function LeftCorePanel({
   return (
     <aside className="hud-panel" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.75rem', overflowY: 'auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600, letterSpacing: '0.08em' }}>NÚCLEO</span>
+        <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600, letterSpacing: '0.08em' }}>NÃšCLEO</span>
         <span style={{
           fontSize: '0.66rem',
           padding: '3px 9px',
@@ -93,7 +138,7 @@ export function LeftCorePanel({
           color: colorEstado,
           fontWeight: 600
         }}>
-          ● {hablando ? 'HABLANDO...' : estadoSistema}
+          &bull; {hablando ? 'HABLANDO...' : estadoSistema}
         </span>
       </div>
 
@@ -137,7 +182,7 @@ export function LeftCorePanel({
         </div>
       </div>
 
-      {/* Selector de Voz + Botón Estudio de Clonación */}
+      {/* Selector de Voz HUD Responsivo */}
       <div style={{ background: 'var(--bg-card)', padding: '0.75rem', borderRadius: '12px', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Identidad Vocal</span>
@@ -160,7 +205,7 @@ export function LeftCorePanel({
             </button>
             <button
               type="button"
-              onClick={() => voice.hablar('Prueba de voz natural completada. Sistemas en línea.', true)}
+              onClick={() => voice.hablar('Prueba de voz natural completada. Sistemas en lÃ­nea.', true)}
               style={{
                 background: 'var(--accent-soft)',
                 border: '1px solid var(--accent)',
@@ -177,35 +222,21 @@ export function LeftCorePanel({
           </div>
         </div>
 
-        <select
-          value={vozSeleccionada}
-          onChange={(e) => handleCambiarVoz(e.target.value)}
-          style={{
-            width: '100%',
-            padding: '0.45rem 0.6rem',
-            background: 'var(--bg-input)',
-            border: '1px solid var(--border-strong)',
-            borderRadius: '8px',
-            color: 'var(--text-primary)',
-            fontFamily: 'var(--font-sans)',
-            fontSize: '0.73rem',
-            outline: 'none',
-            cursor: 'pointer'
-          }}
-        >
-          {listaVoces.map((v) => (
-            <option key={v.id} value={v.id} style={{ background: '#09090b', color: '#f4f4f5' }}>
-              {v.nombre}
-            </option>
-          ))}
-        </select>
+        <VoiceSelectorHUD
+          catalogoVoces={catalogoVoces}
+          vozSeleccionada={vozSeleccionada}
+          onSeleccionarVoz={handleCambiarVoz}
+          onEliminarVoz={handleEliminarVoz}
+          onVocesActualizadas={cargarVoces}
+          onAbrirEstudio={onOpenVoiceStudio}
+        />
 
         {/* Cadencia natural */}
         <div style={{ display: 'flex', gap: '4px' }}>
           {[
             { id: '-5%', label: 'Pausado' },
             { id: '+2%', label: 'Natural' },
-            { id: '+12%', label: 'Ágil' },
+            { id: '+12%', label: 'Ãgil' },
           ].map((t) => (
             <button
               key={t.id}
@@ -246,6 +277,8 @@ export function LeftCorePanel({
         />
       </div>
 
+      <button type="button" onClick={() => setMandoMovilAbierto(true)} style={{ width: '100%', padding: '0.58rem', background: 'linear-gradient(135deg, rgba(234,179,8,0.18), rgba(234,179,8,0.06))', border: '1px solid var(--accent)', borderRadius: '10px', color: 'var(--accent)', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}>Mando Remoto PC / Touchpad</button>
+      <MobileRemoteDeck abierto={mandoMovilAbierto} onClose={() => setMandoMovilAbierto(false)} />
       <div style={{ display: 'flex', gap: '0.5rem' }}>
         <button
           type="button"
@@ -270,7 +303,7 @@ export function LeftCorePanel({
         </button>
         <button
           type="button"
-          onClick={() => onEjecutarComando('diagnóstico completo del sistema')}
+          onClick={() => onEjecutarComando('diagnÃ³stico completo del sistema')}
           style={{
             flex: 1,
             padding: '0.5rem',
@@ -284,7 +317,7 @@ export function LeftCorePanel({
             cursor: 'pointer'
           }}
         >
-          Diagnóstico
+          DiagnÃ³stico
         </button>
       </div>
     </aside>
