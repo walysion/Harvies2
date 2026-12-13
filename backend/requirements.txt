@@ -1,0 +1,9 @@
+﻿fastapi
+uvicorn[standard]
+websockets
+pydantic
+python-dotenv
+edge-tts
+httpx
+python-multipart
+fish-audio-sdk

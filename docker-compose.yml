@@ -1,0 +1,23 @@
+﻿services:
+  backend:
+    build: ./backend
+    container_name: harviesdos_backend
+    ports:
+      - "8005:8000"
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/data:/app/data
+      - ./backend/models:/root/.local/share/tts
+      - ./backend/voices:/app/voices
+    env_file:
+      - ./backend/.env
+
+  frontend:
+    build: ./frontend
+    container_name: harviesdos_frontend
+    ports:
+      - "5175:5173"
+    volumes:
+      - ./frontend/src:/app/src
+    depends_on:
+      - backend
