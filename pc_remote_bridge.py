@@ -409,7 +409,7 @@ def capturar_pantalla_optimizada(calidad_modo: str = "fluido", dibujar_cursor: b
                 draw.ellipse((pt.x - 2, pt.y - 2, pt.x + 2, pt.y + 2), fill="#eab308")
         except Exception:
             pass
-    escala, jpg_q = (0.82, 76) if calidad_modo == "hd" else ((1.0, 85) if calidad_modo == "ultra" else (0.55, 52))
+    escala, jpg_q = (0.82, 76) if calidad_modo == "hd" else ((1.0, 85) if calidad_modo == "ultra" else (0.52, 48))
     if escala < 1.0:
         img = img.resize((int(orig_w * escala), int(orig_h * escala)))
     buf = io.BytesIO()
@@ -421,7 +421,7 @@ def listar_archivos_carpeta(carpeta_key: str) -> list:
     ruta = base_map.get(carpeta_key, Path.home() / "Downloads")
     items = []
     if ruta.exists():
-        for entry in sorted(ruta.iterdir(), key=lambda x: (not x.is_dir(), x.name.lower()))[:25]:
+        for entry in sorted(ruta.iterdir(), key=lambda x: (not x.is_dir(), x.name.lower()))[:20]:
             try:
                 tam_kb = round(entry.stat().st_size / 1024, 1) if entry.is_file() else 0
                 items.append({"nombre": entry.name, "es_dir": entry.is_dir(), "tam_kb": tam_kb, "ruta": str(entry)})
@@ -468,6 +468,28 @@ async def ejecutar_accion_host(ws, accion: dict):
                 pulsar_vk(VK_MAP["enter"])
     elif tipo == "keyboard_hotkey":
         pulsar_combinacion(accion.get("teclas", []))
+    elif tipo == "show_desktop":
+        pulsar_combinacion(["win", "d"])
+    elif tipo == "alt_tab":
+        pulsar_combinacion(["alt", "tab"])
+    elif tipo == "lock_pc":
+        try:
+            user32.LockWorkStation()
+        except Exception:
+            pass
+    elif tipo == "clipboard_set":
+        texto_clip = str(accion.get("texto", ""))
+        if texto_clip:
+            try:
+                pyperclip.copy(texto_clip)
+            except Exception:
+                pass
+    elif tipo == "clipboard_get":
+        try:
+            actual = pyperclip.paste() or ""
+        except Exception:
+            actual = ""
+        await ws.send(json.dumps({"tipo": "clipboard_pc", "texto": actual}))
     elif tipo == "audio_control":
         cmd = accion.get("cmd", "")
         if cmd == "vol_up":

@@ -27,12 +27,16 @@ export function LiveTouchScreenModal({
   const [conectado, setConectado] = useState(false);
   const [modoToque, setModoToque] = useState<ModoToque>('move_tap');
   const [calidad, setCalidad] = useState<CalidadStream>('fluido');
-  const [fpsIntervalMs, setFpsIntervalMs] = useState<number>(200);
+  const [fpsIntervalMs, setFpsIntervalMs] = useState<number>(220);
   const [pausado, setPausado] = useState(false);
+  const [pausadoPorOculto, setPausadoPorOculto] = useState(false);
   const [rotarPaisaje, setRotarPaisaje] = useState(false);
   const [zoomNivel, setZoomNivel] = useState<1 | 1.5 | 2>(1);
   const [textoTeclado, setTextoTeclado] = useState('');
   const [mostrarTeclado, setMostrarTeclado] = useState(false);
+  const [mostrarExtraMovil, setMostrarExtraMovil] = useState(false);
+  const [escuchandoVoz, setEscuchandoVoz] = useState(false);
+  const [estadoRapido, setEstadoRapido] = useState<string | null>(null);
   const [ripples, setRipples] = useState<RippleMarca[]>([]);
 
   const wsRef = useRef<WebSocket | null>(null);
@@ -46,6 +50,13 @@ export function LiveTouchScreenModal({
   const dragCoordsRef = useRef<{ nx: number; ny: number }>({ nx: 0.5, ny: 0.5 });
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const notificarRapido = useCallback((msg: string) => {
+    setEstadoRapido(msg);
+    setTimeout(() => {
+      setEstadoRapido((prev) => (prev === msg ? null : prev));
+    }, 2400);
+  }, []);
+
   useEffect(() => {
     if (!abierto) return;
     const prev = document.body.style.overflow;
@@ -55,11 +66,27 @@ export function LiveTouchScreenModal({
     };
   }, [abierto]);
 
+  // Ahorro de bateria y datos en el celular al cambiar de app o bloquear pantalla
+  useEffect(() => {
+    if (!abierto) return;
+    const onVisibility = () => {
+      if (document.hidden) {
+        setPausadoPorOculto(true);
+      } else {
+        setPausadoPorOculto(false);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [abierto]);
+
   const enviarAccion = useCallback((accion: Record<string, unknown>) => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ tipo: 'accion_host', accion }));
     }
   }, []);
+
+  const streamActivo = !pausado && !pausadoPorOculto;
 
   useEffect(() => {
     if (!abierto) return;
@@ -68,17 +95,19 @@ export function LiveTouchScreenModal({
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
     const conectar = () => {
-      const { wsUrl } = getBackendUrls();
-      const ws = new WebSocket(wsUrl.replace(/\/ws$/, '/ws/remoto'));
+      const { remoteWsUrl } = getBackendUrls();
+      const ws = new WebSocket(remoteWsUrl);
       wsRef.current = ws;
 
       ws.onopen = () => {
         setConectado(true);
         esperandoFrameRef.current = false;
-        ws.send(JSON.stringify({ tipo: 'accion_host', accion: { tipo: 'solicitar_pantalla_v2', calidad } }));
+        if (streamActivo) {
+          ws.send(JSON.stringify({ tipo: 'accion_host', accion: { tipo: 'solicitar_pantalla_v2', calidad } }));
+        }
 
         timerStream = setInterval(() => {
-          if (ws.readyState === WebSocket.OPEN && !pausado && !esperandoFrameRef.current) {
+          if (ws.readyState === WebSocket.OPEN && streamActivo && !esperandoFrameRef.current) {
             esperandoFrameRef.current = true;
             ws.send(JSON.stringify({ tipo: 'accion_host', accion: { tipo: 'solicitar_pantalla_v2', calidad } }));
             setTimeout(() => {
@@ -94,6 +123,9 @@ export function LiveTouchScreenModal({
           if (msg.tipo === 'pantalla_frame' && msg.imagen) {
             esperandoFrameRef.current = false;
             setFrameB64(`data:image/jpeg;base64,${msg.imagen}`);
+          } else if (msg.tipo === 'clipboard_pc' && typeof msg.texto === 'string') {
+            setTextoTeclado(msg.texto);
+            notificarRapido('Portapapeles tra\u00eddo desde el PC');
           }
         } catch {}
       };
@@ -117,7 +149,7 @@ export function LiveTouchScreenModal({
       wsRef.current?.close();
       wsRef.current = null;
     };
-  }, [abierto, calidad, fpsIntervalMs, pausado]);
+  }, [abierto, calidad, fpsIntervalMs, streamActivo, notificarRapido]);
 
   if (!abierto) return null;
 
@@ -172,7 +204,6 @@ export function LiveTouchScreenModal({
       return;
     }
 
-    // Mover cursor al punto inicial del toque para previsualizar en vivo
     enviarAccion({
       tipo: 'touch_screen_move',
       nx: coords.nx,
@@ -220,7 +251,7 @@ export function LiveTouchScreenModal({
         return;
       }
       const diff = actualAxis - lastScrollAxisRef.current;
-      if (Math.abs(diff) >= 34) {
+      if (Math.abs(diff) >= 32) {
         const wheelDelta = diff < 0 ? -280 : 280;
         lastScrollAxisRef.current = actualAxis;
         enviarAccion({
@@ -234,7 +265,6 @@ export function LiveTouchScreenModal({
       return;
     }
 
-    // Arrastre tactil continuo del cursor en tiempo real
     const ahora = Date.now();
     if (ahora - lastMoveSentRef.current >= 55) {
       lastMoveSentRef.current = ahora;
@@ -259,7 +289,6 @@ export function LiveTouchScreenModal({
     const coords = calcularCoordenadasNormalizadas(e.clientX, e.clientY) || dragCoordsRef.current;
     const duracion = Date.now() - start.time;
 
-    // Si fue un toque corto sin arrastrar lejos, ejecuta el clic correspondiente
     if (!movedDuringTouchRef.current && duracion < 650) {
       if (navigator.vibrate) navigator.vibrate(18);
       const tipoClic = modoToque === 'double' ? 'double' : modoToque === 'right' ? 'right' : 'left';
@@ -272,7 +301,6 @@ export function LiveTouchScreenModal({
         calidad,
       });
     } else if (movedDuringTouchRef.current) {
-      // Al terminar de arrastrar el cursor, pedir un fotograma limpio con su posicion final
       enviarAccion({
         tipo: 'touch_screen_move',
         nx: coords.nx,
@@ -286,7 +314,58 @@ export function LiveTouchScreenModal({
   const enviarTextoAlPc = (conEnter: boolean) => {
     if (!textoTeclado.trim()) return;
     enviarAccion({ tipo: 'keyboard_type', texto: textoTeclado, enter: conEnter });
+    notificarRapido(conEnter ? 'Enviado + Enter al PC' : 'Texto enviado al PC');
     setTextoTeclado('');
+  };
+
+  const dictarPorVozMovil = () => {
+    const SpeechRec =
+      (window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any })
+        .SpeechRecognition ||
+      (window as unknown as { webkitSpeechRecognition?: new () => any }).webkitSpeechRecognition;
+
+    if (!SpeechRec) {
+      notificarRapido('Dictado no soportado en este navegador');
+      return;
+    }
+    const rec = new SpeechRec();
+    rec.lang = 'es-CL';
+    rec.interimResults = false;
+    setEscuchandoVoz(true);
+    rec.onresult = (ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => {
+      const dicho = ev.results?.[0]?.[0]?.transcript || '';
+      if (dicho) {
+        setTextoTeclado(dicho);
+        enviarAccion({ tipo: 'keyboard_type', texto: dicho, enter: true });
+        notificarRapido(`Dictado: "${dicho}"`);
+      }
+    };
+    rec.onerror = () => notificarRapido('No se pudo capturar voz');
+    rec.onend = () => setEscuchandoVoz(false);
+    rec.start();
+  };
+
+  const silenciarVozNavegador = () => {
+    try {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      enviarAccion({ tipo: 'audio_control', cmd: 'mute' });
+      notificarRapido('Voz detenida / Mute enviado');
+    } catch {}
+  };
+
+  const macroModoPelicula = () => {
+    enviarAccion({ tipo: 'abrir_url_pc', url: 'https://www.primevideo.com', categoria: 'web' });
+    setTimeout(() => enviarAccion({ tipo: 'audio_control', cmd: 'vol_up' }), 500);
+    setTimeout(() => enviarAccion({ tipo: 'keyboard_hotkey', teclas: ['f'] }), 1100);
+    notificarRapido('Macro Pel\u00edcula activada');
+  };
+
+  const macroModoTrabajo = () => {
+    enviarAccion({ tipo: 'show_desktop' });
+    setTimeout(() => enviarAccion({ tipo: 'abrir_url_pc', url: 'https://web.whatsapp.com', categoria: 'web' }), 400);
+    notificarRapido('Macro Trabajo activada');
   };
 
   return createPortal(
@@ -339,20 +418,20 @@ export function LiveTouchScreenModal({
                 display: 'flex',
                 flexDirection: 'column',
                 padding: 'clamp(0.55rem, 1.5vw, 0.95rem)',
-                gap: '0.5rem',
+                gap: '0.45rem',
                 boxSizing: 'border-box',
                 overflow: 'hidden',
               }
         }
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', flexShrink: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 900, color: '#38bdf8', letterSpacing: '0.06em' }}>
-              PANTALLA PC EN VIVO (TOUCH)
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 900, color: '#38bdf8', letterSpacing: '0.05em' }}>
+              PANTALLA PC EN VIVO (M\u00d3VIL)
             </span>
             <span
               style={{
-                fontSize: '0.62rem',
+                fontSize: '0.6rem',
                 padding: '2px 7px',
                 borderRadius: '999px',
                 background: conectado ? 'rgba(16,185,129,0.16)' : 'rgba(245,158,11,0.16)',
@@ -360,42 +439,63 @@ export function LiveTouchScreenModal({
                 fontWeight: 700,
               }}
             >
-              {conectado ? (pausado ? 'PAUSADO' : 'EN VIVO') : 'CONECTANDO...'}
+              {conectado ? (pausadoPorOculto ? 'AHORRO' : pausado ? 'PAUSADO' : 'EN VIVO') : 'RECONECTANDO...'}
             </span>
-            {urlReciente && (
-              <span style={{ fontSize: '0.64rem', color: '#94a3b8' }}>
+            {estadoRapido && (
+              <span style={{ fontSize: '0.62rem', color: '#38bdf8', fontWeight: 700 }}>
+                &middot; {estadoRapido}
+              </span>
+            )}
+            {!estadoRapido && urlReciente && (
+              <span style={{ fontSize: '0.62rem', color: '#94a3b8' }}>
                 &middot; {urlReciente}
               </span>
             )}
           </div>
 
-          <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '0.28rem', flexWrap: 'wrap' }}>
             <button
               type="button"
               onClick={() => setMostrarTeclado(!mostrarTeclado)}
               style={{
-                padding: '0.34rem 0.62rem',
+                padding: '0.32rem 0.56rem',
                 borderRadius: '8px',
-                background: mostrarTeclado ? 'var(--accent)' : '#161f2e',
-                border: '1px solid var(--accent)',
-                color: mostrarTeclado ? '#090d16' : 'var(--accent)',
-                fontSize: '0.68rem',
+                background: mostrarTeclado ? '#38bdf8' : '#161f2e',
+                border: '1px solid #38bdf8',
+                color: mostrarTeclado ? '#061019' : '#38bdf8',
+                fontSize: '0.66rem',
                 fontWeight: 800,
                 cursor: 'pointer',
               }}
             >
-              Teclado
+              Teclado/Voz
+            </button>
+            <button
+              type="button"
+              onClick={() => setMostrarExtraMovil(!mostrarExtraMovil)}
+              style={{
+                padding: '0.32rem 0.56rem',
+                borderRadius: '8px',
+                background: mostrarExtraMovil ? '#a855f7' : '#161f2e',
+                border: '1px solid #a855f7',
+                color: mostrarExtraMovil ? '#fff' : '#d8b4fe',
+                fontSize: '0.66rem',
+                fontWeight: 800,
+                cursor: 'pointer',
+              }}
+            >
+              Macros/PC
             </button>
             <button
               type="button"
               onClick={() => setZoomNivel((z) => (z === 1 ? 1.5 : z === 1.5 ? 2 : 1))}
               style={{
-                padding: '0.34rem 0.62rem',
+                padding: '0.32rem 0.54rem',
                 borderRadius: '8px',
                 background: zoomNivel > 1 ? '#38bdf8' : '#161f2e',
                 border: '1px solid #334155',
                 color: zoomNivel > 1 ? '#061019' : '#e2e8f0',
-                fontSize: '0.68rem',
+                fontSize: '0.66rem',
                 fontWeight: 800,
                 cursor: 'pointer',
               }}
@@ -406,28 +506,28 @@ export function LiveTouchScreenModal({
               type="button"
               onClick={() => setRotarPaisaje(!rotarPaisaje)}
               style={{
-                padding: '0.34rem 0.62rem',
+                padding: '0.32rem 0.54rem',
                 borderRadius: '8px',
                 background: rotarPaisaje ? '#10b981' : '#161f2e',
                 border: '1px solid #10b981',
                 color: rotarPaisaje ? '#05120d' : '#10b981',
-                fontSize: '0.68rem',
+                fontSize: '0.66rem',
                 fontWeight: 800,
                 cursor: 'pointer',
               }}
             >
-              {rotarPaisaje ? 'Vertical' : 'Horizontal Full'}
+              {rotarPaisaje ? 'Vertical' : 'Horizontal'}
             </button>
             <button
               type="button"
               onClick={() => setPausado(!pausado)}
               style={{
-                padding: '0.34rem 0.58rem',
+                padding: '0.32rem 0.52rem',
                 borderRadius: '8px',
                 background: pausado ? '#f59e0b' : '#161f2e',
                 border: '1px solid #334155',
                 color: pausado ? '#090d16' : '#cbd5e1',
-                fontSize: '0.67rem',
+                fontSize: '0.65rem',
                 fontWeight: 700,
                 cursor: 'pointer',
               }}
@@ -438,12 +538,12 @@ export function LiveTouchScreenModal({
               type="button"
               onClick={onClose}
               style={{
-                padding: '0.34rem 0.7rem',
+                padding: '0.32rem 0.65rem',
                 borderRadius: '8px',
                 background: 'rgba(239,68,68,0.2)',
                 border: '1px solid rgba(239,68,68,0.5)',
                 color: '#f87171',
-                fontSize: '0.69rem',
+                fontSize: '0.67rem',
                 fontWeight: 800,
                 cursor: 'pointer',
               }}
@@ -454,7 +554,7 @@ export function LiveTouchScreenModal({
         </div>
 
         {mostrarTeclado && (
-          <div style={{ display: 'flex', gap: '0.38rem', flexWrap: 'wrap', background: '#0e1524', padding: '0.45rem', borderRadius: '10px', border: '1px solid #24324d', flexShrink: 0 }}>
+          <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', background: '#0e1524', padding: '0.42rem', borderRadius: '10px', border: '1px solid #24324d', flexShrink: 0 }}>
             <input
               type="text"
               value={textoTeclado}
@@ -462,39 +562,102 @@ export function LiveTouchScreenModal({
               onKeyDown={(e) => {
                 if (e.key === 'Enter') enviarTextoAlPc(true);
               }}
-              placeholder="Escribe pel\u00edcula, serie o b\u00fasqueda para enviar al PC..."
+              placeholder="Escribe o dicta para enviar al PC..."
               style={{
                 flex: 1,
-                minWidth: '170px',
-                padding: '0.44rem 0.68rem',
+                minWidth: '150px',
+                padding: '0.42rem 0.62rem',
                 borderRadius: '8px',
                 background: '#070b12',
                 border: '1px solid #334155',
                 color: '#f8fafc',
-                fontSize: '0.75rem',
+                fontSize: '0.73rem',
                 outline: 'none',
               }}
             />
             <button
               type="button"
+              onClick={dictarPorVozMovil}
+              style={{
+                padding: '0.4rem 0.62rem',
+                borderRadius: '8px',
+                background: escuchandoVoz ? '#ef4444' : '#1e293b',
+                border: '1px solid #38bdf8',
+                color: '#f8fafc',
+                fontWeight: 800,
+                fontSize: '0.68rem',
+                cursor: 'pointer',
+              }}
+            >
+              {escuchandoVoz ? 'Escuchando...' : 'Dictar'}
+            </button>
+            <button
+              type="button"
               onClick={() => enviarTextoAlPc(true)}
-              style={{ padding: '0.42rem 0.75rem', borderRadius: '8px', background: 'var(--accent)', border: 'none', color: '#090d16', fontWeight: 800, fontSize: '0.72rem', cursor: 'pointer' }}
+              style={{ padding: '0.4rem 0.68rem', borderRadius: '8px', background: '#38bdf8', border: 'none', color: '#061019', fontWeight: 800, fontSize: '0.68rem', cursor: 'pointer' }}
             >
-              Escribir + Enter
+              Enviar + Enter
             </button>
             <button
               type="button"
-              onClick={() => enviarAccion({ tipo: 'keyboard_hotkey', teclas: ['backspace'] })}
-              style={{ padding: '0.42rem 0.62rem', borderRadius: '8px', background: '#1e293b', border: '1px solid #334155', color: '#e2e8f0', fontSize: '0.7rem', cursor: 'pointer' }}
+              onClick={() => {
+                if (textoTeclado.trim()) {
+                  enviarAccion({ tipo: 'clipboard_set', texto: textoTeclado.trim() });
+                  notificarRapido('Copiado al PC');
+                } else {
+                  enviarAccion({ tipo: 'clipboard_get' });
+                }
+              }}
+              style={{ padding: '0.4rem 0.58rem', borderRadius: '8px', background: '#1e293b', border: '1px solid #334155', color: '#e2e8f0', fontSize: '0.66rem', cursor: 'pointer' }}
             >
-              Borrar
+              {textoTeclado.trim() ? 'A Portapapeles PC' : 'Traer Portapapeles'}
             </button>
             <button
               type="button"
-              onClick={() => enviarAccion({ tipo: 'keyboard_hotkey', teclas: ['esc'] })}
-              style={{ padding: '0.42rem 0.62rem', borderRadius: '8px', background: '#1e293b', border: '1px solid #334155', color: '#e2e8f0', fontSize: '0.7rem', cursor: 'pointer' }}
+              onClick={silenciarVozNavegador}
+              style={{ padding: '0.4rem 0.56rem', borderRadius: '8px', background: 'rgba(245,158,11,0.16)', border: '1px solid #f59e0b', color: '#fbbf24', fontSize: '0.66rem', fontWeight: 700, cursor: 'pointer' }}
             >
-              ESC
+              Callar Voz
+            </button>
+          </div>
+        )}
+
+        {mostrarExtraMovil && (
+          <div style={{ display: 'flex', gap: '0.32rem', flexWrap: 'wrap', background: '#111626', padding: '0.4rem', borderRadius: '10px', border: '1px solid #2e244d', flexShrink: 0 }}>
+            <button
+              type="button"
+              onClick={macroModoPelicula}
+              style={{ padding: '0.36rem 0.6rem', borderRadius: '8px', background: '#1d2842', border: '1px solid #38bdf8', color: '#7dd3fc', fontSize: '0.66rem', fontWeight: 800, cursor: 'pointer' }}
+            >
+              Macro Pel\u00edcula
+            </button>
+            <button
+              type="button"
+              onClick={macroModoTrabajo}
+              style={{ padding: '0.36rem 0.6rem', borderRadius: '8px', background: '#1d2842', border: '1px solid #10b981', color: '#6ee7b7', fontSize: '0.66rem', fontWeight: 800, cursor: 'pointer' }}
+            >
+              Macro Trabajo
+            </button>
+            <button
+              type="button"
+              onClick={() => { enviarAccion({ tipo: 'alt_tab' }); notificarRapido('Alt+Tab enviado'); }}
+              style={{ padding: '0.36rem 0.56rem', borderRadius: '8px', background: '#1e293b', border: '1px solid #334155', color: '#e2e8f0', fontSize: '0.66rem', cursor: 'pointer' }}
+            >
+              Alt+Tab
+            </button>
+            <button
+              type="button"
+              onClick={() => { enviarAccion({ tipo: 'show_desktop' }); notificarRapido('Escritorio mostrado'); }}
+              style={{ padding: '0.36rem 0.56rem', borderRadius: '8px', background: '#1e293b', border: '1px solid #334155', color: '#e2e8f0', fontSize: '0.66rem', cursor: 'pointer' }}
+            >
+              Escritorio
+            </button>
+            <button
+              type="button"
+              onClick={() => { enviarAccion({ tipo: 'lock_pc' }); notificarRapido('PC bloqueado'); }}
+              style={{ padding: '0.36rem 0.56rem', borderRadius: '8px', background: 'rgba(239,68,68,0.16)', border: '1px solid rgba(239,68,68,0.45)', color: '#fca5a5', fontSize: '0.66rem', fontWeight: 700, cursor: 'pointer' }}
+            >
+              Bloquear PC
             </button>
           </div>
         )}
@@ -538,7 +701,7 @@ export function LiveTouchScreenModal({
                   display: 'block',
                   width: zoomNivel > 1 ? '100%' : 'auto',
                   maxWidth: zoomNivel > 1 ? 'none' : '100%',
-                  maxHeight: zoomNivel > 1 ? 'none' : rotarPaisaje ? 'calc(100vw - 92px)' : 'calc(95dvh - 165px)',
+                  maxHeight: zoomNivel > 1 ? 'none' : rotarPaisaje ? 'calc(100vw - 92px)' : 'calc(95dvh - 175px)',
                   objectFit: 'contain',
                   borderRadius: '6px',
                   pointerEvents: 'none',
@@ -572,25 +735,25 @@ export function LiveTouchScreenModal({
           )}
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', flexShrink: 0 }}>
-          <div style={{ display: 'flex', gap: '0.32rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap', flexShrink: 0 }}>
+          <div style={{ display: 'flex', gap: '0.28rem', flexWrap: 'wrap' }}>
             {[
-              { id: 'move_tap', label: 'Arrastrar Cursor + Toque', color: '#38bdf8' },
+              { id: 'move_tap', label: 'Arrastrar + Toque', color: '#38bdf8' },
               { id: 'double', label: 'Doble Clic', color: '#10b981' },
               { id: 'right', label: 'Clic Derecho', color: '#f59e0b' },
-              { id: 'scroll', label: 'Arrastrar = Bajar P\u00e1gina', color: '#a855f7' },
+              { id: 'scroll', label: 'Bajar P\u00e1gina', color: '#a855f7' },
             ].map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => setModoToque(m.id as ModoToque)}
                 style={{
-                  padding: '0.38rem 0.68rem',
+                  padding: '0.36rem 0.62rem',
                   borderRadius: '8px',
                   background: modoToque === m.id ? m.color : '#131c2b',
                   color: modoToque === m.id ? '#060a12' : '#cbd5e1',
                   border: `1px solid ${modoToque === m.id ? m.color : '#24324d'}`,
-                  fontSize: '0.68rem',
+                  fontSize: '0.66rem',
                   fontWeight: 800,
                   cursor: 'pointer',
                 }}
@@ -600,39 +763,53 @@ export function LiveTouchScreenModal({
             ))}
           </div>
 
-          <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '0.26rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            <button
+              type="button"
+              onClick={() => enviarAccion({ tipo: 'audio_control', cmd: 'prev' })}
+              style={{ padding: '0.34rem 0.52rem', borderRadius: '7px', background: '#161f2e', border: '1px solid #334155', color: '#e2e8f0', fontSize: '0.66rem', fontWeight: 700, cursor: 'pointer' }}
+            >
+              Prev
+            </button>
             <button
               type="button"
               onClick={() => enviarAccion({ tipo: 'audio_control', cmd: 'play_pause' })}
-              style={{ padding: '0.35rem 0.6rem', borderRadius: '7px', background: '#161f2e', border: '1px solid #334155', color: '#f8fafc', fontSize: '0.67rem', fontWeight: 700, cursor: 'pointer' }}
+              style={{ padding: '0.34rem 0.58rem', borderRadius: '7px', background: '#161f2e', border: '1px solid #38bdf8', color: '#7dd3fc', fontSize: '0.66rem', fontWeight: 800, cursor: 'pointer' }}
             >
               Play/Pausa
             </button>
             <button
               type="button"
+              onClick={() => enviarAccion({ tipo: 'audio_control', cmd: 'next' })}
+              style={{ padding: '0.34rem 0.52rem', borderRadius: '7px', background: '#161f2e', border: '1px solid #334155', color: '#e2e8f0', fontSize: '0.66rem', fontWeight: 700, cursor: 'pointer' }}
+            >
+              Next
+            </button>
+            <button
+              type="button"
               onClick={() => enviarAccion({ tipo: 'keyboard_hotkey', teclas: ['f'] })}
-              style={{ padding: '0.35rem 0.6rem', borderRadius: '7px', background: '#161f2e', border: '1px solid #334155', color: '#f8fafc', fontSize: '0.67rem', fontWeight: 700, cursor: 'pointer' }}
+              style={{ padding: '0.34rem 0.54rem', borderRadius: '7px', background: '#161f2e', border: '1px solid #334155', color: '#f8fafc', fontSize: '0.66rem', fontWeight: 700, cursor: 'pointer' }}
             >
               Full (F)
             </button>
             <button
               type="button"
               onClick={() => enviarAccion({ tipo: 'audio_control', cmd: 'vol_down' })}
-              style={{ padding: '0.35rem 0.55rem', borderRadius: '7px', background: '#161f2e', border: '1px solid #334155', color: '#cbd5e1', fontSize: '0.67rem', fontWeight: 700, cursor: 'pointer' }}
+              style={{ padding: '0.34rem 0.5rem', borderRadius: '7px', background: '#161f2e', border: '1px solid #334155', color: '#cbd5e1', fontSize: '0.66rem', fontWeight: 700, cursor: 'pointer' }}
             >
               Vol -
             </button>
             <button
               type="button"
               onClick={() => enviarAccion({ tipo: 'audio_control', cmd: 'vol_up' })}
-              style={{ padding: '0.35rem 0.55rem', borderRadius: '7px', background: '#161f2e', border: '1px solid #334155', color: '#cbd5e1', fontSize: '0.67rem', fontWeight: 700, cursor: 'pointer' }}
+              style={{ padding: '0.34rem 0.5rem', borderRadius: '7px', background: '#161f2e', border: '1px solid #334155', color: '#cbd5e1', fontSize: '0.66rem', fontWeight: 700, cursor: 'pointer' }}
             >
               Vol +
             </button>
             <button
               type="button"
               onClick={() => enviarAccion({ tipo: 'keyboard_hotkey', teclas: ['ctrl', 'w'] })}
-              style={{ padding: '0.35rem 0.58rem', borderRadius: '7px', background: 'rgba(239,68,68,0.14)', border: '1px solid rgba(239,68,68,0.38)', color: '#f87171', fontSize: '0.66rem', fontWeight: 700, cursor: 'pointer' }}
+              style={{ padding: '0.34rem 0.54rem', borderRadius: '7px', background: 'rgba(239,68,68,0.14)', border: '1px solid rgba(239,68,68,0.38)', color: '#f87171', fontSize: '0.65rem', fontWeight: 700, cursor: 'pointer' }}
             >
               Cerrar Pesta\u00f1a
             </button>
@@ -642,20 +819,20 @@ export function LiveTouchScreenModal({
               onChange={(e) => {
                 const q = e.target.value as CalidadStream;
                 setCalidad(q);
-                setFpsIntervalMs(q === 'fluido' ? 200 : q === 'hd' ? 350 : 550);
+                setFpsIntervalMs(q === 'fluido' ? 220 : q === 'hd' ? 380 : 600);
               }}
               style={{
-                padding: '0.34rem 0.5rem',
+                padding: '0.32rem 0.46rem',
                 borderRadius: '7px',
                 background: '#0e1524',
                 border: '1px solid #38bdf8',
                 color: '#38bdf8',
-                fontSize: '0.66rem',
+                fontSize: '0.65rem',
                 fontWeight: 800,
                 cursor: 'pointer',
               }}
             >
-              <option value="fluido">R\u00e1pido (Fluido)</option>
+              <option value="fluido">R\u00e1pido (Ahorro)</option>
               <option value="hd">HD N\u00edtido</option>
               <option value="ultra">Ultra 1080p</option>
             </select>

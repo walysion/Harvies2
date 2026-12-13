@@ -1,3 +1,4 @@
+from pathlib import Path
 import urllib.error
 import urllib.request
 import os
@@ -76,11 +77,49 @@ async def health_auto_check():
 from fastapi.responses import StreamingResponse
 import io
 
+_VOCES_MAP_CACHE: dict = {}
+_VOCES_MAP_TS: float = 0.0
+
+def _cargar_voice_config_seguro() -> dict:
+    rutas_cfg = [
+        Path("/app/data/voice_config.json"),
+        Path("backend/data/voice_config.json"),
+        Path("data/voice_config.json"),
+    ]
+    for rc in rutas_cfg:
+        try:
+            if rc.exists():
+                data = json.loads(rc.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    return data
+        except Exception:
+            continue
+    return {}
+
+def _inferir_categoria_hud(nombre: str, idioma: str, es_custom: bool = False, es_fish: bool = False) -> tuple:
+    b = (nombre or "").lower()
+    loc = (idioma or "").lower()
+    if es_custom:
+        return ("clonadas", "Mi Voz Clonada")
+    if any(k in b for k in ["frutinovela", "calle", "compa", "vecina", "flaite", "quilicura", "barrio"]):
+        return ("frutinovelas", "Frutinovelas / Calle")
+    if any(k in b for k in ["anime", "goku", "nanami", "keita", "aoi", "daichi", "dalia"]) or loc.startswith("ja-"):
+        return ("anime", "Anime / Japonés")
+    if any(k in b for k in ["caricatura", "cartoon", "tulio", "bodoque", "31 minutos", "homero"]):
+        return ("caricaturas", "Caricaturas / TV")
+    if any(k in b for k in ["pelicula", "película", "cine", "trailer", "dross", "camiroaga"]):
+        return ("peliculas", "Cine y TV")
+    if loc == "es-cl" or "chile" in b or es_fish:
+        return ("chilenas", "Chile y TV")
+    if loc.startswith("es-"):
+        return ("chilenas", f"Español ({idioma})")
+    return ("peliculas", idioma or "Voz Neuronal")
+
 @app.post("/tts")
 @app.post("/api/tts")
 async def generar_audio_tts(payload: Dict[str, Any]):
     texto = limpiar_texto_seguro(payload.get("texto") or payload.get("text") or "")
-    voz = str(payload.get("voz") or payload.get("voice") or "es-CL-LorenzoNeural").strip()
+    voz_raw = str(payload.get("voz") or payload.get("voice") or "es-CL-LorenzoNeural").strip()
     velocidad = str(payload.get("rate") or payload.get("velocidad") or "+0%").strip()
     if not velocidad.startswith(("+", "-")):
         velocidad = "+0%"
@@ -88,33 +127,209 @@ async def generar_audio_tts(payload: Dict[str, Any]):
     if not texto:
         return JSONResponse({"ok": False, "error": "Texto vacio"}, status_code=400)
 
+    cfg = _cargar_voice_config_seguro()
+    fish_key = str(cfg.get("fish_api_key") or "").strip()
+    fish_model = str(cfg.get("fish_modelo") or "s3-pro-free").strip()
+
+    voz_limpia = voz_raw
+    if voz_limpia.startswith("edge:"):
+        voz_limpia = voz_limpia.split(":", 1)[1].strip()
+
+    # Si viene con prefijo fish: o coincide con un id de voces_fish y hay API key
+    ids_fish = {str(v.get("id") or "").strip() for v in (cfg.get("voces_fish") or []) if isinstance(v, dict)}
+    es_voz_fish = voz_limpia.startswith("fish:") or voz_limpia in ids_fish
+    ref_id = voz_limpia.split(":", 1)[1].strip() if voz_limpia.startswith("fish:") else voz_limpia
+
+    if es_voz_fish and fish_key and ref_id:
+        modelo_fish = "s2.1-pro-free" if (not fish_model or fish_model == "s3-pro-free") else fish_model
+        try:
+            def _llamar_fish():
+                req = urllib.request.Request(
+                    "https://api.fish.audio/v1/tts",
+                    data=json.dumps({
+                        "text": texto,
+                        "reference_id": ref_id,
+                        "format": "mp3",
+                        "model": modelo_fish,
+                    }).encode("utf-8"),
+                    headers={
+                        "Authorization": f"Bearer {fish_key}",
+                        "Content-Type": "application/json",
+                        "model": modelo_fish,
+                    },
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=25) as r:
+                    return r.read()
+
+            audio_fish = await asyncio.to_thread(_llamar_fish)
+            if audio_fish and len(audio_fish) > 100:
+                return StreamingResponse(
+                    io.BytesIO(audio_fish),
+                    media_type="audio/mpeg",
+                    headers={"Cache-Control": "no-store", "Content-Length": str(len(audio_fish))},
+                )
+        except Exception:
+            pass
+    if voz_limpia.startswith("custom:"):
+        nombre_c = voz_limpia.split(":", 1)[1].strip()
+        for base_dir in [Path("/app/voices"), Path("backend/voices"), Path("voices")]:
+            for ext in (".mp3", ".wav", ".ogg"):
+                candidato = base_dir / f"{nombre_c}{ext}"
+                if candidato.exists() and candidato.is_file():
+                    mime = "audio/wav" if ext == ".wav" else ("audio/ogg" if ext == ".ogg" else "audio/mpeg")
+                    return StreamingResponse(io.BytesIO(candidato.read_bytes()), media_type=mime)
+        voz_limpia = "es-CL-LorenzoNeural"
+
+    if not voz_limpia or " " in voz_limpia or len(voz_limpia) == 32:
+        voz_limpia = "es-CL-LorenzoNeural"
+
     try:
         import edge_tts
-        communicate = edge_tts.Communicate(texto, voz, rate=velocidad)
+        communicate = edge_tts.Communicate(texto, voz_limpia, rate=velocidad)
         audio_stream = io.BytesIO()
         async for chunk in communicate.stream():
-            if chunk["type"] == "audio":
+            if chunk.get("type") == "audio":
                 audio_stream.write(chunk["data"])
         audio_stream.seek(0)
-        return StreamingResponse(audio_stream, media_type="audio/mpeg")
-    except ImportError:
-        import subprocess, sys
-        subprocess.check_call([sys.executable, "-m", "pip", "install", "edge-tts"])
+        if audio_stream.getbuffer().nbytes > 0:
+            return StreamingResponse(audio_stream, media_type="audio/mpeg")
+    except Exception:
+        pass
+
+    # Respaldo final con voz chilena por defecto en edge_tts
+    try:
         import edge_tts
-        communicate = edge_tts.Communicate(texto, voz, rate=velocidad)
-        audio_stream = io.BytesIO()
-        async for chunk in communicate.stream():
-            if chunk["type"] == "audio":
-                audio_stream.write(chunk["data"])
-        audio_stream.seek(0)
-        return StreamingResponse(audio_stream, media_type="audio/mpeg")
+        comm_fb = edge_tts.Communicate(texto, "es-CL-LorenzoNeural", rate="+0%")
+        buf_fb = io.BytesIO()
+        async for chunk in comm_fb.stream():
+            if chunk.get("type") == "audio":
+                buf_fb.write(chunk["data"])
+        buf_fb.seek(0)
+        return StreamingResponse(buf_fb, media_type="audio/mpeg")
     except Exception as e:
         return JSONResponse({"ok": False, "error": str(e)}, status_code=500)
 
 @app.get("/voces")
 @app.get("/api/voces")
 async def listar_voces():
-    return {"ok": True, "voces": VOCES_CATALOGO}
+    global _VOCES_MAP_CACHE, _VOCES_MAP_TS
+    ahora_v = time.time()
+    cfg = _cargar_voice_config_seguro()
+    favoritas_set = set(cfg.get("favoritas") or [])
+
+    if _VOCES_MAP_CACHE and (ahora_v - _VOCES_MAP_TS) < 1800:
+        return {
+            "voces": _VOCES_MAP_CACHE,
+            "total": len(_VOCES_MAP_CACHE),
+            "tiene_fish": bool(cfg.get("fish_api_key")),
+        }
+
+    mapa: Dict[str, Any] = {}
+
+    base_items = [
+        ("edge:es-CL-LorenzoNeural", "Lorenzo - Voz Chilena Natural", "edge", "es-CL", "chilenas", "Chile Real"),
+        ("edge:es-CL-CatalinaNeural", "Catalina - Locutora Chilena", "edge", "es-CL", "chilenas", "Chile y TV"),
+        ("edge:es-MX-JorgeNeural", "Jorge - Doblaje Latino Clásico", "edge", "es-MX", "anime", "Anime Latino"),
+        ("edge:es-MX-DaliaNeural", "Dalia - Heroína Anime Latino", "edge", "es-MX", "anime", "Anime Latino"),
+        ("edge:ja-JP-NanamiNeural", "Nanami - Anime JP Femenina", "edge", "ja-JP", "anime", "Anime JP"),
+        ("edge:ja-JP-KeitaNeural", "Keita - Anime JP Masculino", "edge", "ja-JP", "anime", "Anime JP"),
+        ("edge:ja-JP-AoiNeural", "Aoi - Anime JP Juvenil", "edge", "ja-JP", "caricaturas", "Anime JP"),
+        ("edge:ja-JP-DaichiNeural", "Daichi - Protagonista Anime JP", "edge", "ja-JP", "peliculas", "Anime JP"),
+        ("edge:es-ES-AlvaroNeural", "Álvaro - Tráiler / Narrador", "edge", "es-ES", "peliculas", "Cine y TV"),
+        ("edge:es-ES-ElviraNeural", "Elvira - Cine y Drama", "edge", "es-ES", "peliculas", "Cine y TV"),
+        ("edge:es-AR-TomasNeural", "Tomás - Cono Sur / Calle", "edge", "es-AR", "frutinovelas", "Frutinovelas / Calle"),
+        ("edge:es-CO-GonzaloNeural", "Gonzalo - Relato Latino", "edge", "es-CO", "frutinovelas", "Frutinovelas / Calle"),
+    ]
+
+    for vid, nom, motor, loc, cat, tag in base_items:
+        mapa[vid] = {
+            "id": vid,
+            "nombre": nom,
+            "motor": motor,
+            "idioma": loc,
+            "categoria": cat,
+            "tag": tag,
+            "favorita": vid in favoritas_set,
+        }
+
+    # Voces configuradas de Fish Audio en voice_config.json
+    for vf in (cfg.get("voces_fish") or []):
+        if not isinstance(vf, dict):
+            continue
+        fid = str(vf.get("id") or "").strip()
+        fnom = str(vf.get("nombre") or "Voz Fish").strip()
+        if not fid:
+            continue
+        clave_v = f"fish:{fid}"
+        cat_inf, tag_inf = _inferir_categoria_hud(fnom, "es-CL", es_custom=False, es_fish=True)
+        cat_final = str(vf.get("categoria") or cat_inf)
+        if cat_final == "chilenas" and any(k in fnom.lower() for k in ["tulio", "bodoque"]):
+            cat_final = "caricaturas"
+            tag_inf = "Caricaturas / TV"
+        mapa[clave_v] = {
+            "id": clave_v,
+            "nombre": fnom,
+            "motor": "fish",
+            "idioma": "es-CL",
+            "categoria": cat_final,
+            "tag": tag_inf,
+            "favorita": clave_v in favoritas_set or fid in favoritas_set,
+        }
+
+    # Voces clonadas en carpetas locales
+    for carpeta_v in [Path("/app/voices"), Path("backend/voices"), Path("voices")]:
+        try:
+            if carpeta_v.exists() and carpeta_v.is_dir():
+                for f in sorted(carpeta_v.iterdir()):
+                    if f.is_file() and f.suffix.lower() in (".mp3", ".wav", ".ogg"):
+                        vid_c = f"custom:{f.stem}"
+                        if vid_c not in mapa:
+                            mapa[vid_c] = {
+                                "id": vid_c,
+                                "nombre": f"{f.stem} (Clonada)",
+                                "motor": "custom",
+                                "idioma": "custom",
+                                "categoria": "clonadas",
+                                "tag": "Mi Voz Clonada",
+                                "favorita": vid_c in favoritas_set,
+                            }
+        except Exception:
+            pass
+
+    # Voces adicionales desde edge_tts
+    try:
+        import edge_tts
+        lista_edge = await asyncio.wait_for(edge_tts.list_voices(), timeout=6.0)
+        for item in lista_edge:
+            sn = item.get("ShortName") or item.get("Name") or ""
+            loc = item.get("Locale") or ""
+            if not sn or not loc.startswith(("es-", "ja-", "en-US", "en-GB")):
+                continue
+            clave_e = f"edge:{sn}"
+            if clave_e in mapa:
+                continue
+            nom_limpio = f"{sn.replace('Neural', '')} ({loc})"
+            cat_e, tag_e = _inferir_categoria_hud(nom_limpio, loc, es_custom=False, es_fish=False)
+            mapa[clave_e] = {
+                "id": clave_e,
+                "nombre": nom_limpio,
+                "motor": "edge",
+                "idioma": loc,
+                "categoria": cat_e,
+                "tag": tag_e,
+                "favorita": clave_e in favoritas_set,
+            }
+    except Exception:
+        pass
+
+    _VOCES_MAP_CACHE = mapa
+    _VOCES_MAP_TS = ahora_v
+    return {
+        "voces": mapa,
+        "total": len(mapa),
+        "tiene_fish": bool(cfg.get("fish_api_key")),
+    }
 
 @app.get("/notas")
 @app.get("/api/notas")
@@ -630,3 +845,54 @@ async def websocket_remoto(websocket: WebSocket):
     except WebSocketDisconnect:
         if websocket in REMOTO_CONNECTIONS:
             REMOTO_CONNECTIONS.remove(websocket)
+
+@app.get("/voces/buscar-famosos")
+@app.get("/api/voces/buscar-famosos")
+async def buscar_voces_famosos(q: str = ""):
+    consulta = (q or "").strip().lower()
+
+    catalogo_estudios = [
+        {"id": "es-CL-LorenzoNeural", "nombre": "Lorenzo - Voz Chilena Natural", "idioma": "es-CL", "genero": "Masculino", "categoria": "Chile y TV", "etiqueta": "Chile Real"},
+        {"id": "es-CL-CatalinaNeural", "nombre": "Catalina - Locutora Chilena", "idioma": "es-CL", "genero": "Femenino", "categoria": "Chile y TV", "etiqueta": "TV Chile"},
+        {"id": "es-CL-LorenzoNeural", "nombre": "El Compa del Barrio - Frutinovela CL", "idioma": "es-CL", "genero": "Masculino", "categoria": "Frutinovelas / Calle", "etiqueta": "Frutinovelas / Calle"},
+        {"id": "es-CL-CatalinaNeural", "nombre": "La Vecina de Quilicura - Frutinovela CL", "idioma": "es-CL", "genero": "Femenino", "categoria": "Frutinovelas / Calle", "etiqueta": "Frutinovelas / Calle"},
+        {"id": "es-MX-JorgeNeural", "nombre": "Jorge - Doblaje Latino Clásico", "idioma": "es-MX", "genero": "Masculino", "categoria": "Anime Latino", "etiqueta": "Anime Latino"},
+        {"id": "es-MX-DaliaNeural", "nombre": "Dalia - Heroína Anime Latino", "idioma": "es-MX", "genero": "Femenino", "categoria": "Anime Latino", "etiqueta": "Anime Latino"},
+        {"id": "es-MX-JorgeNeural", "nombre": "Narrador Épico - Caricaturas", "idioma": "es-MX", "genero": "Masculino", "categoria": "Caricaturas", "etiqueta": "Caricaturas"},
+        {"id": "es-MX-DaliaNeural", "nombre": "Chica Traviesa - Caricaturas", "idioma": "es-MX", "genero": "Femenino", "categoria": "Caricaturas", "etiqueta": "Caricaturas"},
+        {"id": "es-ES-AlvaroNeural", "nombre": "Álvaro - Tráiler de Película", "idioma": "es-ES", "genero": "Masculino", "categoria": "Películas", "etiqueta": "Películas"},
+        {"id": "es-ES-ElviraNeural", "nombre": "Elvira - Cine & Drama", "idioma": "es-ES", "genero": "Femenino", "categoria": "Películas", "etiqueta": "Películas"},
+        {"id": "ja-JP-NanamiNeural", "nombre": "Nanami - Anime JP Femenina", "idioma": "ja-JP", "genero": "Femenino", "categoria": "Anime Latino", "etiqueta": "Anime JP"},
+        {"id": "ja-JP-KeitaNeural", "nombre": "Keita - Anime JP Masculino", "idioma": "ja-JP", "genero": "Masculino", "categoria": "Anime Latino", "etiqueta": "Anime JP"},
+        {"id": "ja-JP-AoiNeural", "nombre": "Aoi - Anime JP Juvenil", "idioma": "ja-JP", "genero": "Femenino", "categoria": "Caricaturas", "etiqueta": "Anime JP"},
+        {"id": "ja-JP-DaichiNeural", "nombre": "Daichi - Anime JP Protagonista", "idioma": "ja-JP", "genero": "Masculino", "categoria": "Películas", "etiqueta": "Anime JP"},
+    ]
+
+    # Sumar voces personalizadas encontradas en carpetas locales si existen
+    for carpeta_v in [Path("/app/voices"), Path("/app/data/voices"), Path("voices"), Path("data/voices")]:
+        try:
+            if carpeta_v.exists() and carpeta_v.is_dir():
+                for f in sorted(carpeta_v.iterdir()):
+                    if f.is_file() and f.suffix.lower() in (".mp3", ".wav", ".ogg", ".json"):
+                        catalogo_estudios.append({
+                            "id": f"custom:{f.stem}",
+                            "nombre": f"{f.stem} - Clon / Muestra",
+                            "idioma": "custom",
+                            "genero": "Personalizada",
+                            "categoria": "Chile y TV",
+                            "etiqueta": "Personalizada"
+                        })
+        except Exception:
+            pass
+
+    if not consulta:
+        return {"voces": catalogo_estudios, "resultados": catalogo_estudios, "total": len(catalogo_estudios)}
+
+    filtradas = [
+        v for v in catalogo_estudios
+        if consulta in v["nombre"].lower()
+        or consulta in v["categoria"].lower()
+        or consulta in v["etiqueta"].lower()
+        or consulta in v["idioma"].lower()
+    ]
+    return {"voces": filtradas, "resultados": filtradas, "total": len(filtradas)}

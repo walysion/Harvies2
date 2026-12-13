@@ -1,643 +1,647 @@
 {
-  "fish_api_key": "sk-fish-hlEFjREp9aOwgLKev08MZnXv2naGZKNzySm1m9aspcN1IqDXs",
-  "fish_modelo": "s3-pro-free",
-  "voces_fish": [
-    {
-      "id": "b90fce7fe01f4980ab192edfc113f31e",
-      "nombre": "Tulio",
-      "categoria": "chilenas"
-    },
-    {
-      "id": "3443a9b2082b444fbb6084fc0637db1c",
-      "nombre": "juan carlos bodoque",
-      "categoria": "chilenas"
-    },
-    {
-      "id": "a1ab82929ae043ed9be0e8f738d13c89",
-      "nombre": "Juan Carlos Bodoque",
-      "categoria": "chilenas"
-    },
-    {
-      "id": "ccee4a6d3b7249df9eae750a53dbb961",
-      "nombre": "Felipe Camiroaga",
-      "categoria": "chilenas"
-    },
-    {
-      "id": "087a4cf88ea94f638ceb37e66d95b92b",
-      "nombre": "Felipe Camiroaga",
-      "categoria": "chilenas"
-    },
-    {
-      "id": "565ce44a5f1643a7b74e497d444af592",
-      "nombre": "Felipe Camiroaga",
-      "categoria": "chilenas"
-    },
-    {
-      "id": "211093a004994a04bc81ac28a140e5c4",
-      "nombre": "Felipe camiroaga",
-      "categoria": "chilenas"
-    },
-    {
-      "id": "a4e70883b9324211a5e91837a69c2b6f",
-      "nombre": "Don Francisco",
-      "categoria": "chilenas"
-    },
-    {
-      "id": "80cf08faf89049d2aff03f20109eb567",
-      "nombre": "fer guru meditacion",
-      "categoria": "chilenas"
-    },
-    {
-      "id": "0602b56f162d4a49a50f1192b0cd7d3c",
-      "nombre": "guru",
-      "categoria": "chilenas"
-    },
-    {
-      "id": "3f3e64c17e364e5eacb3c180f28c077a",
-      "nombre": "Cocardo frutinovela",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "5ec07391d3e343db92c7a1bef7d7bede",
-      "nombre": "Joven mujer frutinovelas",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "691f657ba3994636b23d4ac5f155d13c",
-      "nombre": "Narrador de frutinovelas",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "09bfd0ff753e49ce9999b2b76220bf8c",
-      "nombre": "marcianeke",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "34899e0b3a084e77891fcf5ed143a893",
-      "nombre": "JORDAN BELFORT",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "e1c7f34f3b1e4b699614a8d1a3bac1f1",
-      "nombre": "Jordan BEL",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "6a418dbde7ed416ca27bba3f6d859ccd",
-      "nombre": "Jordan Carrillo",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "a2e8424fc90b4d30a2462217dacaf4ed",
-      "nombre": "Oscar Maydon (Mejores Jordans 2)",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "639e3ee7d41c41a68da7d61310e886af",
-      "nombre": "Bananero",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "25e8bf5d3ddc44f4a738caa1ea4efa38",
-      "nombre": "El Bananero 2",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "b2bb5caeea1344e8b3ab21eb9266d935",
-      "nombre": "Bananero arnold",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "406bb5ff94f44f8286edd45cb6f5eb15",
-      "nombre": "Narrador bananero MEJORADA",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "94286c2cce2a4d12bb4f37242397df38",
-      "nombre": "Narrador bananero",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "40f6c5b249794f4887b7e6fc24195db5",
-      "nombre": "Joker (Bananero)",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "ed71ea5f7b144c38b5cc6105fc75568b",
-      "nombre": "El Bananero",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "4a96bbc05c484778802e21c307e32010",
-      "nombre": "bananero",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "de285a98bb38440e93b2d043fb66c329",
-      "nombre": "Spiderman Bananero",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "0cb6dcc56fae45dfb23b155e553e1563",
-      "nombre": "el bananero",
-      "categoria": "frutinovelas"
-    },
-    {
-      "id": "9f850ee9ada24b20a6866825eaefd3f8",
-      "nombre": "Goku (Mario Castañeda)",
-      "categoria": "anime"
-    },
-    {
-      "id": "186ef947db9f4ff4b44600392aaec68f",
-      "nombre": "satoru Gojo Latino",
-      "categoria": "anime"
-    },
-    {
-      "id": "163e891e5a67459384723f3b9b327a7b",
-      "nombre": "Son Goku Voz Español Latino (Mario Castañeda)",
-      "categoria": "anime"
-    },
-    {
-      "id": "e15fe59a9c8040fd89538acf75d93702",
-      "nombre": "Rick",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "f75ae6efbe9945c19be01e233e045d0e",
-      "nombre": "Rick sanchez",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "4db04419c23d4c208afb3d03ad6e817a",
-      "nombre": "Rick prime",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "912af4479158491aaf9a386d5ebb9685",
-      "nombre": "Rick",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "d888d28f71964d77894147d3739c8fc0",
-      "nombre": "Goofy (Ricky Arrobo)",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "74c682962b32417d9976b5900377b70c",
-      "nombre": "RICK SANCHEZ",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "f7dbe26038174d828b15a64f4da65486",
-      "nombre": "Homero Simpson (Los Simpson) (Spanish LA)",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "134d19eda4c64cb0b2a84d93e327be3b",
-      "nombre": "Homero",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "1f278d1516e54ff2b18189f5c71c9027",
-      "nombre": "Homero simpson",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "e3cfe93b636241d4b05de7dd547dda7e",
-      "nombre": "Homero",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "0de306b5c8e74f8bba7fd8a34cec5556",
-      "nombre": "Homero Simpson",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "9259868f995f4abfa5ea13306b4faabc",
-      "nombre": "Bart Simpson [Los Simpsons Latín American]",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "a57adba977604ffb80fbbbe2baa40285",
-      "nombre": "Homero Simpson",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "0cb936239d8d4df29499239b9a944c3b",
-      "nombre": "Bob Esponja",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "81585b6a69784f8d85b9062da839c8ab",
-      "nombre": "Bob Esponja (Luis Carreño) (Bob Esponja)",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "2358f01cb5b940008c7449c81fff95ad",
-      "nombre": "Bob Esponja [Español Latino]",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "b5985f5d633640f093b8031fa579634d",
-      "nombre": "Bob Esponja",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "d7a0824746854b5f894014f1fee7c83f",
-      "nombre": "Bob esponja latino",
-      "categoria": "caricaturas"
-    },
-    {
-      "id": "b94a93bc73ee4ddc93652e3a54f2a22d",
-      "nombre": "Alastor español latino",
-      "categoria": "peliculas"
-    },
-    {
-      "id": "0b2aa74c364a49789bcba051f2901a5c",
-      "nombre": "Priscilla Barielle Español Latino",
-      "categoria": "peliculas"
-    },
-    {
-      "id": "b38d657d5c254c5a903ff38db82624f7",
-      "nombre": "Caine español latino",
-      "categoria": "peliculas"
-    },
-    {
-      "id": "fd510402466646f686dc9c22ab6f6af6",
-      "nombre": "Jax español latino",
-      "categoria": "peliculas"
-    },
-    {
-      "id": "94e794d95de94a38864d1d8930d903a5",
-      "nombre": "Skeeper en español latino",
-      "categoria": "peliculas"
-    },
-    {
-      "id": "35c7c46f9a4f48f390e44ae4bae9c5e0",
-      "nombre": "Pinkie pie español latino",
-      "categoria": "peliculas"
-    },
-    {
-      "id": "063240d1a2f34a8abcc20c8cfb8ffabd",
-      "nombre": "Claudio palma",
-      "categoria": "futbol"
-    },
-    {
-      "id": "3481db1ab7e5402e90de28b9dc9026ae",
-      "nombre": "Claudio Palma",
-      "categoria": "futbol"
-    },
-    {
-      "id": "8fb6fd42128d4b82bb1d8dbba6da64f6",
-      "nombre": "Mariano Closs (Curado)",
-      "categoria": "futbol"
-    },
-    {
-      "id": "5544ecf43b14452fa0ce23d888823367",
-      "nombre": "MARIANO CLOSS",
-      "categoria": "futbol"
-    },
-    {
-      "id": "7366956b694c4a5dae0a7d94321bef4a",
-      "nombre": "Mariano Closs Diálogos 2",
-      "categoria": "futbol"
-    },
-    {
-      "id": "a5e2f3c363234e25994fed5000e90e58",
-      "nombre": "Mariano Closs",
-      "categoria": "futbol"
-    },
-    {
-      "id": "cbbb076cf34c43ff907adef921254ec1",
-      "nombre": "mariano closs",
-      "categoria": "futbol"
-    },
-    {
-      "id": "a3e7a188f3574c08bdc5e26dbd265b17",
-      "nombre": "Closs",
-      "categoria": "futbol"
-    },
-    {
-      "id": "8e3195b79100402aaafb7dc711ff3856",
-      "nombre": "Closs",
-      "categoria": "futbol"
-    },
-    {
-      "id": "52bd28e2e15e40f9b59998cb2eae0fd7",
-      "nombre": "Mariano closs",
-      "categoria": "futbol"
-    },
-    {
-      "id": "69f4277b12eb4e4caa7c5c55e17674ae",
-      "nombre": "Mariano closs",
-      "categoria": "futbol"
-    },
-    {
-      "id": "375807dcd43b4d43b0527f3cef7ca4f1",
-      "nombre": "Christian Martinoli",
-      "categoria": "futbol"
-    },
-    {
-      "id": "d7c2b7fa4f16408e98b75be5cd7cfa5c",
-      "nombre": "MARTINOLI",
-      "categoria": "futbol"
-    },
-    {
-      "id": "947a342b5c3241a0b205001bf6faa245",
-      "nombre": "Cristian Martinoli",
-      "categoria": "futbol"
-    },
-    {
-      "id": "603bb3c757c741d69f8670d11972d340",
-      "nombre": "Martinoli",
-      "categoria": "futbol"
-    },
-    {
-      "id": "b9ebde6924724510b4d1fa6f30f4d017",
-      "nombre": "MARTINOLI TEAMS",
-      "categoria": "futbol"
-    },
-    {
-      "id": "3c5a237b74c34c15acfea2f34922c588",
-      "nombre": "MARTINOLI PARA PORTERO",
-      "categoria": "futbol"
-    },
-    {
-      "id": "cb0ba4fa76104a5cb20850f37c5c3fc4",
-      "nombre": "Martinoli",
-      "categoria": "futbol"
-    },
-    {
-      "id": "5532704d54e84153a17f7e847c55f11c",
-      "nombre": "Martinoli",
-      "categoria": "futbol"
-    },
-    {
-      "id": "0b64c8555117445a9a0c16ecada8611f",
-      "nombre": "Martinoli",
-      "categoria": "futbol"
-    },
-    {
-      "id": "269e98e987c24230ba8acc11a6bee367",
-      "nombre": "MARTINOLI GRITOS",
-      "categoria": "futbol"
-    },
-    {
-      "id": "b1042beef30a4eae813800009aca9425",
-      "nombre": "narrador futbol",
-      "categoria": "futbol"
-    },
-    {
-      "id": "d9f0d3d3fe734af6acb5ecc9129bc49a",
-      "nombre": "Dross",
-      "categoria": "famosos"
-    },
-    {
-      "id": "28940aa90b504b27aac194bab6b4ce07",
-      "nombre": "Dross Propio",
-      "categoria": "famosos"
-    },
-    {
-      "id": "bf58affa04244e64acbbe93ea0590260",
-      "nombre": "Dross",
-      "categoria": "famosos"
-    },
-    {
-      "id": "397e782520f84e579cafd46ccf132149",
-      "nombre": "dross",
-      "categoria": "famosos"
-    },
-    {
-      "id": "904411b353a6414eb73aea1138494027",
-      "nombre": "dross",
-      "categoria": "famosos"
-    },
-    {
-      "id": "f14fb6cc64ff4e008cfb970a9414cca7",
-      "nombre": "DROSS",
-      "categoria": "famosos"
-    },
-    {
-      "id": "5210cf7f7b7547609eec8981400d6e11",
-      "nombre": "Dross Drossrotzank",
-      "categoria": "famosos"
-    },
-    {
-      "id": "0740a1f4e529461fb39e07f5606f7296",
-      "nombre": "Auronplay",
-      "categoria": "famosos"
-    },
-    {
-      "id": "379d2b2fd78943bc86b94a5aca6ff35b",
-      "nombre": "Auronplay",
-      "categoria": "famosos"
-    },
-    {
-      "id": "aa1d068a34394177815daecc6aeae168",
-      "nombre": "AURONPLAY",
-      "categoria": "famosos"
-    },
-    {
-      "id": "15b206c5e97b4062bbdf45488a0b58ab",
-      "nombre": "AuronPLAY",
-      "categoria": "famosos"
-    },
-    {
-      "id": "62250c8fd33b4b21a53ec338244534e0",
-      "nombre": "Auronplay",
-      "categoria": "famosos"
-    },
-    {
-      "id": "aa52a0abf8b5423d8a569ddace61f51a",
-      "nombre": "auronplay",
-      "categoria": "famosos"
-    },
-    {
-      "id": "d0d38c10e2184833b076d160057cf041",
-      "nombre": "Auronplay prueba",
-      "categoria": "famosos"
-    },
-    {
-      "id": "365d35fd65de47698b61f08b7d2cb903",
-      "nombre": "Auronplay",
-      "categoria": "famosos"
-    },
-    {
-      "id": "817361d9df1b4f9c93b66b7bd04ee1a8",
-      "nombre": "AuronPlay",
-      "categoria": "famosos"
-    },
-    {
-      "id": "8d5693aa44ed48de95c0e9e51e977158",
-      "nombre": "Auronplay",
-      "categoria": "famosos"
-    },
-    {
-      "id": "5e5320bb976f4892a8b2b7af75ac2e98",
-      "nombre": "Auronplau",
-      "categoria": "famosos"
-    },
-    {
-      "id": "5e1c4702600c4b169f3aefa1b208d302",
-      "nombre": "AuronPlay",
-      "categoria": "famosos"
-    },
-    {
-      "id": "7175b92565674fb190495a42e9951a7b",
-      "nombre": "ibai",
-      "categoria": "famosos"
-    },
-    {
-      "id": "dada7de849e641b79911c9c553c122b3",
-      "nombre": "Ibai",
-      "categoria": "famosos"
-    },
-    {
-      "id": "0c9d824064854b9893797bb733248f5b",
-      "nombre": "Ibai",
-      "categoria": "famosos"
-    },
-    {
-      "id": "03da1e128730473899887abb45fb61b2",
-      "nombre": "IBAI LLANOS",
-      "categoria": "famosos"
-    },
-    {
-      "id": "82bd7bed502c489e81d4b1ce59fa5c65",
-      "nombre": "Ibai",
-      "categoria": "famosos"
-    },
-    {
-      "id": "008f58871f31486780b05176ab14c143",
-      "nombre": "Ibai",
-      "categoria": "famosos"
-    },
-    {
-      "id": "30ca8b4d162e463d818bb99101f4857e",
-      "nombre": "Lionel Messi",
-      "categoria": "famosos"
-    },
-    {
-      "id": "18d5dcc7904945569b728b88ddf0a1a1",
-      "nombre": "Messi",
-      "categoria": "famosos"
-    },
-    {
-      "id": "e3ded66586764591a457fcdaba8a268b",
-      "nombre": "messi",
-      "categoria": "famosos"
-    },
-    {
-      "id": "4a93212531294f54ab427e5d3944cd2c",
-      "nombre": "Vos de messi 2025",
-      "categoria": "famosos"
-    },
-    {
-      "id": "c1053f1fc2884d00ad2ebc3a3aaec9bc",
-      "nombre": "LIONEL MESSI",
-      "categoria": "famosos"
-    },
-    {
-      "id": "6f0b748ea97a4e7eae7aa8964c1b6070",
-      "nombre": "messi el mejor",
-      "categoria": "famosos"
-    },
-    {
-      "id": "4498d7cc45944017a6bf8c1f4e631b87",
-      "nombre": "Lionel Messi",
-      "categoria": "famosos"
-    },
-    {
-      "id": "1066dd9f4dbc462fb056e4e63a3dae31",
-      "nombre": "Lio Messi",
-      "categoria": "famosos"
-    },
-    {
-      "id": "bc81f872b348499f8f380503d5b3699a",
-      "nombre": "Messi",
-      "categoria": "famosos"
-    },
-    {
-      "id": "42e19d4383144a80b69191a91cfc6081",
-      "nombre": "Leonel Messi",
-      "categoria": "famosos"
-    },
-    {
-      "id": "b5fc5ce281ab4aad9a4315308bafc202",
-      "nombre": "Messi",
-      "categoria": "famosos"
-    },
-    {
-      "id": "5320edc7ccdd4af2a3274df72a3739b1",
-      "nombre": "Leo Messi",
-      "categoria": "famosos"
-    },
-    {
-      "id": "0b2a001753664f55815bc81d16b56c21",
-      "nombre": "Lionel Messi",
-      "categoria": "famosos"
-    },
-    {
-      "id": "0fbcd0ce126e4bfa97106d2a54f53c75",
-      "nombre": "Messi",
-      "categoria": "famosos"
-    },
-    {
-      "id": "ae74d1059517440aa6e5d2d50598d179",
-      "nombre": "Jarvis",
-      "categoria": "famosos"
-    },
-    {
-      "id": "21adf3cda02a4aa88dc593353cc9d715",
-      "nombre": "Jarvis (Latin American Spanish)",
-      "categoria": "famosos"
-    },
-    {
-      "id": "a728b3e3bda3425799f0555792b463ff",
-      "nombre": "Jarvis",
-      "categoria": "famosos"
-    },
-    {
-      "id": "9ae133b0ad8944f588938d6a8f225192",
-      "nombre": "JARVIS",
-      "categoria": "famosos"
-    },
-    {
-      "id": "543e8fb49194469e97efc20e962c8670",
-      "nombre": "Jarvis",
-      "categoria": "famosos"
-    },
-    {
-      "id": "172ea61cd1c943d295ab7a3c23871a84",
-      "nombre": "Jarvis",
-      "categoria": "famosos"
-    },
-    {
-      "id": "9427e10242274460bba061aa6a4b8df7",
-      "nombre": "Jarvis (Español latino)",
-      "categoria": "famosos"
-    },
-    {
-      "id": "f2507294844346328a3914f5a077d6f8",
-      "nombre": "jarvis en español",
-      "categoria": "famosos"
-    },
-    {
-      "id": "174db97bd3264aab8d25a106437a3684",
-      "nombre": "Jarvis",
-      "categoria": "famosos"
-    },
-    {
-      "id": "e84f71f426044396997aa15d151e2c9c",
-      "nombre": "Jarvis",
-      "categoria": "famosos"
-    }
-  ],
-  "perfiles_clonados": [],
-  "voces_ocultas": [
-    "edge:es-CL-LorenzoNeural",
-    "edge:es-CL-CatalinaNeural",
-    "edge:es-CL-LorenzoNeural|tv"
-  ],
-  "favoritas": []
+    "fish_api_key":  "sk-fish-hlEFjREp9aOwgLKev08MZnXv2naGZKNzySm1m9aspcN1IqDXs",
+    "fish_modelo":  "s2.1-pro-free",
+    "voces_fish":  [
+                       {
+                           "id":  "b90fce7fe01f4980ab192edfc113f31e",
+                           "nombre":  "Tulio",
+                           "categoria":  "chilenas"
+                       },
+                       {
+                           "id":  "3443a9b2082b444fbb6084fc0637db1c",
+                           "nombre":  "juan carlos bodoque",
+                           "categoria":  "chilenas"
+                       },
+                       {
+                           "id":  "a1ab82929ae043ed9be0e8f738d13c89",
+                           "nombre":  "Juan Carlos Bodoque",
+                           "categoria":  "chilenas"
+                       },
+                       {
+                           "id":  "ccee4a6d3b7249df9eae750a53dbb961",
+                           "nombre":  "Felipe Camiroaga",
+                           "categoria":  "chilenas"
+                       },
+                       {
+                           "id":  "087a4cf88ea94f638ceb37e66d95b92b",
+                           "nombre":  "Felipe Camiroaga",
+                           "categoria":  "chilenas"
+                       },
+                       {
+                           "id":  "565ce44a5f1643a7b74e497d444af592",
+                           "nombre":  "Felipe Camiroaga",
+                           "categoria":  "chilenas"
+                       },
+                       {
+                           "id":  "211093a004994a04bc81ac28a140e5c4",
+                           "nombre":  "Felipe camiroaga",
+                           "categoria":  "chilenas"
+                       },
+                       {
+                           "id":  "a4e70883b9324211a5e91837a69c2b6f",
+                           "nombre":  "Don Francisco",
+                           "categoria":  "chilenas"
+                       },
+                       {
+                           "id":  "80cf08faf89049d2aff03f20109eb567",
+                           "nombre":  "fer guru meditacion",
+                           "categoria":  "chilenas"
+                       },
+                       {
+                           "id":  "0602b56f162d4a49a50f1192b0cd7d3c",
+                           "nombre":  "guru",
+                           "categoria":  "chilenas"
+                       },
+                       {
+                           "id":  "3f3e64c17e364e5eacb3c180f28c077a",
+                           "nombre":  "Cocardo frutinovela",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "5ec07391d3e343db92c7a1bef7d7bede",
+                           "nombre":  "Joven mujer frutinovelas",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "691f657ba3994636b23d4ac5f155d13c",
+                           "nombre":  "Narrador de frutinovelas",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "09bfd0ff753e49ce9999b2b76220bf8c",
+                           "nombre":  "marcianeke",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "34899e0b3a084e77891fcf5ed143a893",
+                           "nombre":  "JORDAN BELFORT",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "e1c7f34f3b1e4b699614a8d1a3bac1f1",
+                           "nombre":  "Jordan BEL",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "6a418dbde7ed416ca27bba3f6d859ccd",
+                           "nombre":  "Jordan Carrillo",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "a2e8424fc90b4d30a2462217dacaf4ed",
+                           "nombre":  "Oscar Maydon (Mejores Jordans 2)",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "639e3ee7d41c41a68da7d61310e886af",
+                           "nombre":  "Bananero",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "25e8bf5d3ddc44f4a738caa1ea4efa38",
+                           "nombre":  "El Bananero 2",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "b2bb5caeea1344e8b3ab21eb9266d935",
+                           "nombre":  "Bananero arnold",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "406bb5ff94f44f8286edd45cb6f5eb15",
+                           "nombre":  "Narrador bananero MEJORADA",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "94286c2cce2a4d12bb4f37242397df38",
+                           "nombre":  "Narrador bananero",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "40f6c5b249794f4887b7e6fc24195db5",
+                           "nombre":  "Joker (Bananero)",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "ed71ea5f7b144c38b5cc6105fc75568b",
+                           "nombre":  "El Bananero",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "4a96bbc05c484778802e21c307e32010",
+                           "nombre":  "bananero",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "de285a98bb38440e93b2d043fb66c329",
+                           "nombre":  "Spiderman Bananero",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "0cb6dcc56fae45dfb23b155e553e1563",
+                           "nombre":  "el bananero",
+                           "categoria":  "frutinovelas"
+                       },
+                       {
+                           "id":  "9f850ee9ada24b20a6866825eaefd3f8",
+                           "nombre":  "Goku (Mario Castañeda)",
+                           "categoria":  "anime"
+                       },
+                       {
+                           "id":  "186ef947db9f4ff4b44600392aaec68f",
+                           "nombre":  "satoru Gojo Latino",
+                           "categoria":  "anime"
+                       },
+                       {
+                           "id":  "163e891e5a67459384723f3b9b327a7b",
+                           "nombre":  "Son Goku Voz Español Latino (Mario Castañeda)",
+                           "categoria":  "anime"
+                       },
+                       {
+                           "id":  "e15fe59a9c8040fd89538acf75d93702",
+                           "nombre":  "Rick",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "f75ae6efbe9945c19be01e233e045d0e",
+                           "nombre":  "Rick sanchez",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "4db04419c23d4c208afb3d03ad6e817a",
+                           "nombre":  "Rick prime",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "912af4479158491aaf9a386d5ebb9685",
+                           "nombre":  "Rick",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "d888d28f71964d77894147d3739c8fc0",
+                           "nombre":  "Goofy (Ricky Arrobo)",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "74c682962b32417d9976b5900377b70c",
+                           "nombre":  "RICK SANCHEZ",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "f7dbe26038174d828b15a64f4da65486",
+                           "nombre":  "Homero Simpson (Los Simpson) (Spanish LA)",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "134d19eda4c64cb0b2a84d93e327be3b",
+                           "nombre":  "Homero",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "1f278d1516e54ff2b18189f5c71c9027",
+                           "nombre":  "Homero simpson",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "e3cfe93b636241d4b05de7dd547dda7e",
+                           "nombre":  "Homero",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "0de306b5c8e74f8bba7fd8a34cec5556",
+                           "nombre":  "Homero Simpson",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "9259868f995f4abfa5ea13306b4faabc",
+                           "nombre":  "Bart Simpson [Los Simpsons Latín American]",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "a57adba977604ffb80fbbbe2baa40285",
+                           "nombre":  "Homero Simpson",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "0cb936239d8d4df29499239b9a944c3b",
+                           "nombre":  "Bob Esponja",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "81585b6a69784f8d85b9062da839c8ab",
+                           "nombre":  "Bob Esponja (Luis Carreño) (Bob Esponja)",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "2358f01cb5b940008c7449c81fff95ad",
+                           "nombre":  "Bob Esponja [Español Latino]",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "b5985f5d633640f093b8031fa579634d",
+                           "nombre":  "Bob Esponja",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "d7a0824746854b5f894014f1fee7c83f",
+                           "nombre":  "Bob esponja latino",
+                           "categoria":  "caricaturas"
+                       },
+                       {
+                           "id":  "b94a93bc73ee4ddc93652e3a54f2a22d",
+                           "nombre":  "Alastor español latino",
+                           "categoria":  "peliculas"
+                       },
+                       {
+                           "id":  "0b2aa74c364a49789bcba051f2901a5c",
+                           "nombre":  "Priscilla Barielle Español Latino",
+                           "categoria":  "peliculas"
+                       },
+                       {
+                           "id":  "b38d657d5c254c5a903ff38db82624f7",
+                           "nombre":  "Caine español latino",
+                           "categoria":  "peliculas"
+                       },
+                       {
+                           "id":  "fd510402466646f686dc9c22ab6f6af6",
+                           "nombre":  "Jax español latino",
+                           "categoria":  "peliculas"
+                       },
+                       {
+                           "id":  "94e794d95de94a38864d1d8930d903a5",
+                           "nombre":  "Skeeper en español latino",
+                           "categoria":  "peliculas"
+                       },
+                       {
+                           "id":  "35c7c46f9a4f48f390e44ae4bae9c5e0",
+                           "nombre":  "Pinkie pie español latino",
+                           "categoria":  "peliculas"
+                       },
+                       {
+                           "id":  "063240d1a2f34a8abcc20c8cfb8ffabd",
+                           "nombre":  "Claudio palma",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "3481db1ab7e5402e90de28b9dc9026ae",
+                           "nombre":  "Claudio Palma",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "8fb6fd42128d4b82bb1d8dbba6da64f6",
+                           "nombre":  "Mariano Closs (Curado)",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "5544ecf43b14452fa0ce23d888823367",
+                           "nombre":  "MARIANO CLOSS",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "7366956b694c4a5dae0a7d94321bef4a",
+                           "nombre":  "Mariano Closs Diálogos 2",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "a5e2f3c363234e25994fed5000e90e58",
+                           "nombre":  "Mariano Closs",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "cbbb076cf34c43ff907adef921254ec1",
+                           "nombre":  "mariano closs",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "a3e7a188f3574c08bdc5e26dbd265b17",
+                           "nombre":  "Closs",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "8e3195b79100402aaafb7dc711ff3856",
+                           "nombre":  "Closs",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "52bd28e2e15e40f9b59998cb2eae0fd7",
+                           "nombre":  "Mariano closs",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "69f4277b12eb4e4caa7c5c55e17674ae",
+                           "nombre":  "Mariano closs",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "375807dcd43b4d43b0527f3cef7ca4f1",
+                           "nombre":  "Christian Martinoli",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "d7c2b7fa4f16408e98b75be5cd7cfa5c",
+                           "nombre":  "MARTINOLI",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "947a342b5c3241a0b205001bf6faa245",
+                           "nombre":  "Cristian Martinoli",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "603bb3c757c741d69f8670d11972d340",
+                           "nombre":  "Martinoli",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "b9ebde6924724510b4d1fa6f30f4d017",
+                           "nombre":  "MARTINOLI TEAMS",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "3c5a237b74c34c15acfea2f34922c588",
+                           "nombre":  "MARTINOLI PARA PORTERO",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "cb0ba4fa76104a5cb20850f37c5c3fc4",
+                           "nombre":  "Martinoli",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "5532704d54e84153a17f7e847c55f11c",
+                           "nombre":  "Martinoli",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "0b64c8555117445a9a0c16ecada8611f",
+                           "nombre":  "Martinoli",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "269e98e987c24230ba8acc11a6bee367",
+                           "nombre":  "MARTINOLI GRITOS",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "b1042beef30a4eae813800009aca9425",
+                           "nombre":  "narrador futbol",
+                           "categoria":  "futbol"
+                       },
+                       {
+                           "id":  "d9f0d3d3fe734af6acb5ecc9129bc49a",
+                           "nombre":  "Dross",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "28940aa90b504b27aac194bab6b4ce07",
+                           "nombre":  "Dross Propio",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "bf58affa04244e64acbbe93ea0590260",
+                           "nombre":  "Dross",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "397e782520f84e579cafd46ccf132149",
+                           "nombre":  "dross",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "904411b353a6414eb73aea1138494027",
+                           "nombre":  "dross",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "f14fb6cc64ff4e008cfb970a9414cca7",
+                           "nombre":  "DROSS",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "5210cf7f7b7547609eec8981400d6e11",
+                           "nombre":  "Dross Drossrotzank",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "0740a1f4e529461fb39e07f5606f7296",
+                           "nombre":  "Auronplay",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "379d2b2fd78943bc86b94a5aca6ff35b",
+                           "nombre":  "Auronplay",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "aa1d068a34394177815daecc6aeae168",
+                           "nombre":  "AURONPLAY",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "15b206c5e97b4062bbdf45488a0b58ab",
+                           "nombre":  "AuronPLAY",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "62250c8fd33b4b21a53ec338244534e0",
+                           "nombre":  "Auronplay",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "aa52a0abf8b5423d8a569ddace61f51a",
+                           "nombre":  "auronplay",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "d0d38c10e2184833b076d160057cf041",
+                           "nombre":  "Auronplay prueba",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "365d35fd65de47698b61f08b7d2cb903",
+                           "nombre":  "Auronplay",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "817361d9df1b4f9c93b66b7bd04ee1a8",
+                           "nombre":  "AuronPlay",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "8d5693aa44ed48de95c0e9e51e977158",
+                           "nombre":  "Auronplay",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "5e5320bb976f4892a8b2b7af75ac2e98",
+                           "nombre":  "Auronplau",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "5e1c4702600c4b169f3aefa1b208d302",
+                           "nombre":  "AuronPlay",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "7175b92565674fb190495a42e9951a7b",
+                           "nombre":  "ibai",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "dada7de849e641b79911c9c553c122b3",
+                           "nombre":  "Ibai",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "0c9d824064854b9893797bb733248f5b",
+                           "nombre":  "Ibai",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "03da1e128730473899887abb45fb61b2",
+                           "nombre":  "IBAI LLANOS",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "82bd7bed502c489e81d4b1ce59fa5c65",
+                           "nombre":  "Ibai",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "008f58871f31486780b05176ab14c143",
+                           "nombre":  "Ibai",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "30ca8b4d162e463d818bb99101f4857e",
+                           "nombre":  "Lionel Messi",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "18d5dcc7904945569b728b88ddf0a1a1",
+                           "nombre":  "Messi",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "e3ded66586764591a457fcdaba8a268b",
+                           "nombre":  "messi",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "4a93212531294f54ab427e5d3944cd2c",
+                           "nombre":  "Vos de messi 2025",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "c1053f1fc2884d00ad2ebc3a3aaec9bc",
+                           "nombre":  "LIONEL MESSI",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "6f0b748ea97a4e7eae7aa8964c1b6070",
+                           "nombre":  "messi el mejor",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "4498d7cc45944017a6bf8c1f4e631b87",
+                           "nombre":  "Lionel Messi",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "1066dd9f4dbc462fb056e4e63a3dae31",
+                           "nombre":  "Lio Messi",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "bc81f872b348499f8f380503d5b3699a",
+                           "nombre":  "Messi",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "42e19d4383144a80b69191a91cfc6081",
+                           "nombre":  "Leonel Messi",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "b5fc5ce281ab4aad9a4315308bafc202",
+                           "nombre":  "Messi",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "5320edc7ccdd4af2a3274df72a3739b1",
+                           "nombre":  "Leo Messi",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "0b2a001753664f55815bc81d16b56c21",
+                           "nombre":  "Lionel Messi",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "0fbcd0ce126e4bfa97106d2a54f53c75",
+                           "nombre":  "Messi",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "ae74d1059517440aa6e5d2d50598d179",
+                           "nombre":  "Jarvis",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "21adf3cda02a4aa88dc593353cc9d715",
+                           "nombre":  "Jarvis (Latin American Spanish)",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "a728b3e3bda3425799f0555792b463ff",
+                           "nombre":  "Jarvis",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "9ae133b0ad8944f588938d6a8f225192",
+                           "nombre":  "JARVIS",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "543e8fb49194469e97efc20e962c8670",
+                           "nombre":  "Jarvis",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "172ea61cd1c943d295ab7a3c23871a84",
+                           "nombre":  "Jarvis",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "9427e10242274460bba061aa6a4b8df7",
+                           "nombre":  "Jarvis (Español latino)",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "f2507294844346328a3914f5a077d6f8",
+                           "nombre":  "jarvis en español",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "174db97bd3264aab8d25a106437a3684",
+                           "nombre":  "Jarvis",
+                           "categoria":  "famosos"
+                       },
+                       {
+                           "id":  "e84f71f426044396997aa15d151e2c9c",
+                           "nombre":  "Jarvis",
+                           "categoria":  "famosos"
+                       }
+                   ],
+    "perfiles_clonados":  [
+
+                          ],
+    "voces_ocultas":  [
+                          "edge:es-CL-LorenzoNeural",
+                          "edge:es-CL-CatalinaNeural",
+                          "edge:es-CL-LorenzoNeural|tv"
+                      ],
+    "favoritas":  [
+
+                  ]
 }

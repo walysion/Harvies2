@@ -1,17 +1,18 @@
 export function getBackendUrls() {
-  const host = typeof window !== 'undefined' && window.location.hostname
-    ? window.location.hostname
-    : 'localhost';
-  const isSecure = typeof window !== 'undefined' && window.location.protocol === 'https:';
-  const httpProto = isSecure ? 'https' : 'http';
-  const wsProto = isSecure ? 'wss' : 'ws';
-  const port = '8005';
+  const host =
+    typeof window !== 'undefined' && window.location && window.location.hostname
+      ? window.location.hostname
+      : 'localhost';
+  const proto =
+    typeof window !== 'undefined' && window.location && window.location.protocol === 'https:'
+      ? 'https:'
+      : 'http:';
+  const wsProto = proto === 'https:' ? 'wss:' : 'ws:';
 
-  return {
-    host,
-    baseUrl: `${httpProto}://${host}:${port}`,
-    apiUrl: `${httpProto}://${host}:${port}/api`,
-    wsUrl: `${wsProto}://${host}:${port}/ws`,
-    remotoWsUrl: `${wsProto}://${host}:${port}/ws/remoto`,
-  };
+  const baseUrl = `${proto}//${host}:8005`;
+  const apiUrl = baseUrl;
+  const wsUrl = `${wsProto}//${host}:8005/ws`;
+  const remoteWsUrl = `${wsProto}//${host}:8005/ws/remoto`;
+
+  return { baseUrl, apiUrl, wsUrl, remoteWsUrl, host };
 }
