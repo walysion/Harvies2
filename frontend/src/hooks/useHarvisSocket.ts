@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import type { MensajeHarvis, EstadoCore } from '../types/harvis';
 import { getBackendUrls } from '../services/config';
 import { sfx } from '../utils/soundEngine';
@@ -71,6 +71,38 @@ export function useHarvisSocket() {
         if (data.tipo === 'notas_actualizadas') {
           setNotasCompartidas(data.notas || []);
           sfx.playConfirm();
+          return;
+        }
+        if (data.tipo === 'leer_texto') {
+          const textoLeer = String(data.texto || data.mensaje || '').trim();
+          if (textoLeer) {
+            const esMovil = typeof window !== 'undefined' && window.innerWidth < 768;
+            const origenDispositivo = esMovil ? 'MOVIL' : 'PC-HOST';
+            const origenEvento = String(data.origen || '').trim().toUpperCase();
+
+            const w = window as unknown as {
+              __harvisLecturaLocal?: { texto: string; origen: string; ts: number };
+            };
+            const ultimaLocal = w.__harvisLecturaLocal;
+            const yaLeidoEnEsteEquipo = Boolean(
+              ultimaLocal &&
+              ultimaLocal.texto === textoLeer &&
+              Date.now() - ultimaLocal.ts < 6000
+            );
+
+            // Solo el equipo que originó la lectura (o si no trae origen y no se leyó ya local) debe reproducir
+            const debeSonarAqui =
+              !yaLeidoEnEsteEquipo &&
+              (!origenEvento || origenEvento === origenDispositivo);
+
+            if (debeSonarAqui) {
+              if (data.voz) {
+                voice.setVoz(String(data.voz));
+              }
+              setMensajes((prev) => [...prev, { tipo: 'harvis', mensaje: `Lectura: ${textoLeer}`, hora }]);
+              void voice.hablar(textoLeer, true);
+            }
+          }
           return;
         }
         if (data.tipo === 'cognitivo') {

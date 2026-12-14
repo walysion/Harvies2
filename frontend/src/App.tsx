@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import './hud.css';
 import type { PildoraCategoria, TemaNeon, CategoriaId, ToastHud } from './types/harvis';
 import { CATEGORIAS_HUD } from './data/pildorasData';
@@ -44,19 +44,19 @@ export function App() {
     const saved = localStorage.getItem('harvis_tema') as TemaNeon;
     return ['obsidian', 'apple', 'champagne', 'daylight'].includes(saved) ? saved : 'obsidian';
   });
-  const { host } = getBackendUrls();
-  const recognitionRef = useRef<unknown>(null);
 
-  const lanzarToast = (titulo: string, detalle: string, color = 'var(--accent)') => {
-    const id = Date.now() + Math.random();
-    setToasts((prev) => [...prev, { id, titulo, detalle, color }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3200);
-  };
+  const recognitionRef = useRef<any>(null);
+  const { apiUrl } = getBackendUrls();
+  const host = (() => {
+    try {
+      return new URL(apiUrl).hostname;
+    } catch {
+      return window.location.hostname || 'localhost';
+    }
+  })();
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', tema);
+    document.documentElement.setAttribute('data-tema', tema);
     localStorage.setItem('harvis_tema', tema);
   }, [tema]);
 
@@ -64,57 +64,59 @@ export function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        sfx.playBlip(980, 0.05);
         setSpotlightAbierto((prev) => !prev);
       }
-      if (e.altKey && ['1', '2', '3', '4', '5', '6'].includes(e.key)) {
-        e.preventDefault();
-        const cat = CATEGORIAS_HUD[Number(e.key) - 1];
-        if (cat) {
-          sfx.playBlip(800, 0.04);
-          setCategoriaActiva(cat.id);
-          lanzarToast(`Sección: ${cat.nombre}`, 'Cambio rápido por teclado');
-        }
+      if (e.key === 'Escape') {
+        setSpotlightAbierto(false);
+        setVoiceStudioAbierto(false);
+        setPildoraActiva(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const toggleReconocimientoVoz = () => {
-    voice.detener();
-    const SpeechRec = (window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown }).SpeechRecognition ||
-                      (window as unknown as { webkitSpeechRecognition?: new () => unknown }).webkitSpeechRecognition;
+  const lanzarToast = (titulo: string, detalle: string, color = 'var(--accent)') => {
+    const id = Date.now() + Math.random();
+    setToasts((prev) => [...prev.slice(-3), { id, titulo, detalle, color }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, 3400);
+  };
 
-    if (!SpeechRec) {
-      lanzarToast('Micrófono', 'Navegador sin soporte WebSpeech API', '#ef4444');
+  const toggleReconocimientoVoz = () => {
+    try {
+      sfx.click();
+    } catch {}
+
+    const SpeechRecognition =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      lanzarToast('Voz no soportada', 'Usa escritura o el botón Leer Texto', '#f59e0b');
       return;
     }
 
     if (escuchandoVoz && recognitionRef.current) {
-      (recognitionRef.current as { stop: () => void }).stop();
+      recognitionRef.current.stop();
       setEscuchandoVoz(false);
       return;
     }
 
-    const rec = new SpeechRec() as {
-      lang: string;
-      interimResults: boolean;
-      onstart: () => void;
-      onend: () => void;
-      onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
-      start: () => void;
-    };
-    rec.lang = 'es-ES';
+    const rec = new SpeechRecognition();
+    rec.lang = 'es-CL';
     rec.interimResults = false;
-    rec.onstart = () => {
-      sfx.playConfirm();
-      setEscuchandoVoz(true);
-    };
+    rec.maxAlternatives = 1;
+
+    rec.onstart = () => setEscuchandoVoz(true);
     rec.onend = () => setEscuchandoVoz(false);
-    rec.onresult = (event) => {
-      const texto = event.results[0][0].transcript;
-      if (texto) enviarComando(texto);
+    rec.onerror = () => setEscuchandoVoz(false);
+    rec.onresult = (event: any) => {
+      const transcripcion = event?.results?.[0]?.[0]?.transcript?.trim();
+      if (transcripcion) {
+        enviarComando(transcripcion);
+        lanzarToast('Comando por voz', transcripcion);
+      }
     };
 
     recognitionRef.current = rec;

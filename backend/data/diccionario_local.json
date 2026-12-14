@@ -1,0 +1,32 @@
+{
+  "urls": {
+    "prime": "https://www.primevideo.com",
+    "prime video": "https://www.primevideo.com",
+    "primevideo": "https://www.primevideo.com",
+    "amazon prime": "https://www.primevideo.com",
+    "youtube": "https://www.youtube.com",
+    "yutu": "https://www.youtube.com",
+    "yutub": "https://www.youtube.com",
+    "yt": "https://www.youtube.com",
+    "whatsapp": "https://web.whatsapp.com",
+    "wasap": "https://web.whatsapp.com",
+    "guatsap": "https://web.whatsapp.com",
+    "wsp": "https://web.whatsapp.com",
+    "netflix": "https://www.netflix.com",
+    "spotify": "https://open.spotify.com",
+    "github": "https://github.com",
+    "chatgpt": "https://chatgpt.com",
+    "gemini": "https://gemini.google.com"
+  },
+  "verbo_abrir": [
+    "abre", "abreme", "abrelo", "abrir", "pon", "ponme", "ponlo", "ponte",
+    "tirate", "tirame", "levanta", "lanza", "manda", "entra", "mete", "quiero ver", "ver"
+  ],
+  "modismos_respuesta": {
+    "que onda": "Todo piola por acá, listo para ayudarte en el PC o el celu. ¿Qué necesitas?",
+    "como estai": "Todo bien por acá, operativo al cien. ¿En qué te echo una mano hoy?",
+    "todo bien": "Bacán po, aquí firme vigilando el sistema. ¿Qué hacemos?",
+    "callate": "Listo, silencio aplicado al tiro.",
+    "silencio": "Audio detenido y silenciado."
+  }
+}

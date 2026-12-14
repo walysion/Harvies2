@@ -1,97 +1,154 @@
-﻿import { useEffect, useRef } from 'react';
-import type { MensajeHarvis } from '../../types/harvis';
+import { useState } from 'react';
+import { getBackendUrls } from '../../services/config';
+import { voice } from '../../utils/voiceEngine';
+
+export interface MensajeConsola {
+  tipo: string;
+  mensaje: string;
+  hora: string;
+}
 
 interface ConsoleFeedProps {
-  mensajes: MensajeHarvis[];
+  mensajes: MensajeConsola[];
   onLimpiar: () => void;
 }
 
 export function ConsoleFeed({ mensajes, onLimpiar }: ConsoleFeedProps) {
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const [lectorAbierto, setLectorAbierto] = useState(false);
+  const [textoParaLeer, setTextoParaLeer] = useState('');
+  const [leyendoAhora, setLeyendoAhora] = useState(false);
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [mensajes]);
+  const dispararLecturaPegada = async () => {
+    const limpio = textoParaLeer.trim();
+    if (!limpio || leyendoAhora) return;
+    setLeyendoAhora(true);
+    try {
+      voice.detener();
+      await voice.hablar(limpio, true);
+    } finally {
+      setLeyendoAhora(false);
+    }
+  };
 
   return (
-    <div className="hud-panel" style={{ overflow: 'hidden' }}>
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '0.6rem 1rem',
-        backgroundColor: 'rgba(255, 255, 255, 0.02)',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-        fontSize: '0.72rem',
-        color: '#94a3b8',
-        letterSpacing: '1.5px'
-      }}>
-        <span>// FLUJO COGNITIVO Y TELEMETRÍA</span>
-        <button
-          type="button"
-          onClick={onLimpiar}
-          style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', fontFamily: 'var(--font-mono)' }}
-        >
-          [LIMPIAR]
-        </button>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', height: '100%' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem' }}>
+        <span style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.06em', color: '#9ca3af' }}>
+          CONSOLA DE ACTIVIDAD
+        </span>
+        <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+          <button
+            type="button"
+            onClick={() => setLectorAbierto(true)}
+            style={{
+              padding: '0.28rem 0.65rem',
+              borderRadius: '7px',
+              border: '1px solid var(--accent)',
+              background: 'rgba(234, 179, 8, 0.14)',
+              color: '#f9fafb',
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            Leer Texto
+          </button>
+          <button
+            type="button"
+            onClick={onLimpiar}
+            style={{
+              padding: '0.28rem 0.65rem',
+              borderRadius: '7px',
+              border: '1px solid var(--border-strong)',
+              background: '#161c26',
+              color: '#e5e7eb',
+              fontSize: '0.72rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            Limpiar
+          </button>
+        </div>
       </div>
 
-      <div style={{
-        padding: '1rem',
-        height: '260px',
-        overflowY: 'auto',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '0.75rem'
-      }}>
-        {mensajes.length === 0 && (
-          <span style={{ color: '#475569', fontSize: '0.85rem' }}>
-            Núcleo v3.0 listo. Toca el reactor para hablar, presiona Ctrl+K o selecciona un subsistema...
-          </span>
-        )}
-        {mensajes.map((m, i) => {
-          if (m.tipo === 'tarjeta') {
-            return (
-              <div
-                key={i}
+      <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.45rem', paddingRight: '0.2rem' }}>
+        {mensajes.map((m, idx) => (
+          <div
+            key={idx}
+            style={{
+              padding: '0.45rem 0.6rem',
+              borderRadius: '8px',
+              background: m.tipo === 'usuario' ? 'rgba(56, 189, 248, 0.1)' : '#121722',
+              border: '1px solid #20293a',
+              fontSize: '0.78rem',
+              lineHeight: 1.4,
+            }}
+          >
+            <div style={{ fontSize: '0.68rem', color: '#9ca3af', marginBottom: '0.15rem' }}>
+              {m.hora} · {m.tipo === 'usuario' ? 'Tú' : 'HARVIS'}
+            </div>
+            <div style={{ color: '#f3f4f6', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+              {m.mensaje}
+            </div>
+          </div>
+        ))}
+      </div>
+placeholder="Pega aquí el texto que quieres que Harvis lea en voz alta..."
+              style={{
+                width: '100%',
+                boxSizing: 'border-box',
+                padding: '0.7rem',
+                borderRadius: '10px',
+                border: '1px solid #2b3548',
+                background: '#151c28',
+                color: '#f9fafb',
+                fontSize: '0.84rem',
+                resize: 'vertical',
+              }}
+            />
+
+            <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  voice.detener();
+                  setLeyendoAhora(false);
+                }}
                 style={{
-                  background: 'linear-gradient(90deg, var(--neon-soft), rgba(10, 16, 28, 0.9))',
-                  borderLeft: '3px solid var(--neon-primary)',
+                  padding: '0.5rem 0.85rem',
                   borderRadius: '8px',
-                  padding: '0.75rem 0.95rem'
+                  border: '1px solid #374151',
+                  background: '#181f2c',
+                  color: '#e5e7eb',
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                  <strong style={{ color: 'var(--neon-primary)', fontSize: '0.8rem', letterSpacing: '1px' }}>
-                    {m.titulo}
-                  </strong>
-                  {m.badge && <span className="live-badge">{m.badge}</span>}
-                </div>
-                <div style={{ color: '#e2e8f0', fontSize: '0.86rem', lineHeight: '1.4' }}>
-                  {m.mensaje}
-                </div>
-              </div>
-            );
-          }
-
-          const esUsuario = m.tipo === 'usuario';
-          const esError = m.tipo === 'error';
-          return (
-            <div key={i} style={{
-              color: esError ? '#ff2a5f' : esUsuario ? '#cbd5e1' : 'var(--neon-primary)',
-              fontSize: '0.88rem',
-              lineHeight: '1.45'
-            }}>
-              <span style={{ color: '#475569', fontSize: '0.72rem', marginRight: '0.5rem' }}>
-                [{m.hora ?? '--:--'}]
-              </span>
-              <strong>{esUsuario ? 'OPERADOR > ' : 'HARVIS > '}</strong>
-              <span>{m.mensaje}</span>
+                Detener
+              </button>
+              <button
+                type="button"
+                disabled={leyendoAhora}
+                onClick={dispararLecturaPegada}
+                style={{
+                  padding: '0.5rem 0.95rem',
+                  borderRadius: '8px',
+                  border: 'none',
+                  background: 'var(--accent)',
+                  color: '#0b0e14',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                {leyendoAhora ? 'Leyendo...' : 'Leer ahora'}
+              </button>
             </div>
-          );
-        })}
-        <div ref={bottomRef} />
-      </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import unicodedata
+import difflib
 from pathlib import Path
 import urllib.error
 import urllib.request
@@ -436,7 +438,7 @@ def _consultar_llm_conversacional(comando: str, contexto_sistema: str = "") -> s
 
     # 3. Intentar Ollama local si esta disponible
     ollama_base = (os.environ.get("OLLAMA_URL") or "http://host.docker.internal:11434").rstrip("/")
-    modelo_ol = (os.environ.get("OLLAMA_MODEL") or "llama3.2").strip()
+    modelo_ol = (os.environ.get("OLLAMA_MODEL") or "qwen2.5:7b").strip()
     try:
         req_ol = urllib.request.Request(
             f"{ollama_base}/api/chat",
@@ -896,3 +898,242 @@ async def buscar_voces_famosos(q: str = ""):
         or consulta in v["idioma"].lower()
     ]
     return {"voces": filtradas, "resultados": filtradas, "total": len(filtradas)}
+
+_HISTORIAL_CHAT_LOCAL: list = []
+_HISTORIAL_ACCIONES_LOCAL: list = []
+
+def _cargar_diccionario_local() -> dict:
+    for p in [Path("/app/data/diccionario_local.json"), Path("backend/data/diccionario_local.json"), Path("data/diccionario_local.json")]:
+        try:
+            if p.exists():
+                d = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(d, dict):
+                    return d
+        except Exception:
+            pass
+    return {}
+
+def _normalizar_texto_chileno(raw: str) -> str:
+    s = unicodedata.normalize("NFKD", str(raw or "").lower())
+    s = "".join(ch for ch in s if not unicodedata.combining(ch))
+    s = re.sub(r"(.)\1{2,}", r"\1\1", s)
+    s = re.sub(r"[^a-z0-9\s:/.-]", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    reemplazos_rapidos = {
+        "primevideo": "prime video",
+        "pryme": "prime",
+        "yutub": "youtube",
+        "yutu": "youtube",
+        "wasap": "whatsapp",
+        "guatsap": "whatsapp",
+        "pelikula": "pelicula",
+        "pelikulas": "peliculas",
+        "volmen": "volumen",
+        "subir": "sube",
+        "bajar": "baja",
+        "altiro": "al tiro",
+    }
+    tokens = []
+    for tok in s.split():
+        tokens.append(reemplazos_rapidos.get(tok, tok))
+    return " ".join(tokens).strip()
+
+def _registrar_accion_historial(accion: dict, origen: str = "chat"):
+    _HISTORIAL_ACCIONES_LOCAL.insert(0, {
+        "ts": time.strftime("%H:%M:%S"),
+        "origen": origen,
+        "accion": accion,
+    })
+    del _HISTORIAL_ACCIONES_LOCAL[25:]
+
+async def _consultar_ollama_local(prompt_usuario: str) -> str:
+    cfg = _cargar_voice_config_seguro()
+    modelo_cfg = str(os.getenv("OLLAMA_MODEL") or cfg.get("ollama_model") or "").strip()
+    url_cfg = str(os.getenv("OLLAMA_URL") or cfg.get("ollama_url") or "").strip()
+    urls_candidatas = [
+        url_cfg,
+        "http://host.docker.internal:11434",
+        "http://192.168.1.86:11434",
+        "http://172.17.0.1:11434",
+        "http://localhost:11434",
+    ]
+    urls_limpias = []
+    for u in urls_candidatas:
+        u_clean = u.rstrip("/")
+        if u_clean and u_clean not in urls_limpias:
+            urls_limpias.append(u_clean)
+
+    for base_u in urls_limpias:
+        try:
+            def _pedir():
+                modelo_usar = modelo_cfg
+                modelos_disponibles = []
+                try:
+                    req_tags = urllib.request.Request(f"{base_u}/api/tags", method="GET")
+                    with urllib.request.urlopen(req_tags, timeout=3) as rt:
+                        tags_data = json.loads(rt.read().decode("utf-8", errors="replace"))
+                        for m in (tags_data.get("models") or []):
+                            mn = str(m.get("name") or "").strip()
+                            if mn and "embed" not in mn.lower():
+                                modelos_disponibles.append(mn)
+                except Exception:
+                    pass
+
+                if modelos_disponibles:
+                    if not modelo_usar or modelo_usar not in modelos_disponibles:
+                        preferidos = [m for m in modelos_disponibles if "qwen2.5:7b" in m or "qwen2.5:14b" in m or "llama" in m.lower()]
+                        modelo_usar = preferidos[0] if preferidos else modelos_disponibles[0]
+                elif not modelo_usar:
+                    modelo_usar = "qwen2.5:7b"
+
+                msgs = [
+                    {
+                        "role": "system",
+                        "content": (
+                            "Eres Harvis, asistente personal del usuario en Windows y Android. "
+                            "Responde en español claro, breve y natural, entendiendo chilenismos y escritura rápida sin corregir de mala manera."
+                        ),
+                    }
+                ]
+                for item in reversed(_HISTORIAL_CHAT_LOCAL[:6]):
+                    msgs.append({"role": "user", "content": item["u"]})
+                    msgs.append({"role": "assistant", "content": item["a"]})
+                msgs.append({"role": "user", "content": prompt_usuario})
+
+                req_chat = urllib.request.Request(
+                    f"{base_u}/api/chat",
+                    data=json.dumps({
+                        "model": modelo_usar,
+                        "messages": msgs,
+                        "stream": False,
+                    }).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req_chat, timeout=25) as rc:
+                    data_c = json.loads(rc.read().decode("utf-8", errors="replace"))
+                    return str(((data_c.get("message") or {}).get("content")) or data_c.get("response") or "").strip()
+
+            resp_txt = await asyncio.to_thread(_pedir)
+            if resp_txt:
+                return resp_txt
+        except Exception:
+            continue
+    return ""
+async def _resolver_mensaje_inteligente(mensaje_raw: str, origen: str = "chat") -> dict:
+    limpio_pre = limpiar_texto_seguro(mensaje_raw)
+    m_leer = re.match(r"^(?:lee(?:\s+esto)?|leer|di(?:\s+en\s+voz\s+alta)?)\s*[:\-]\s*(.+)$", limpio_pre, flags=re.IGNORECASE | re.DOTALL)
+    if m_leer:
+        texto_a_leer = limpiar_texto_seguro(m_leer.group(1))
+        if texto_a_leer:
+            await manager.broadcast({"tipo": "leer_texto", "texto": texto_a_leer, "voz": ""})
+            return {"respuesta": f"Leyendo en voz alta: {texto_a_leer}", "accion": None}
+    limpio = limpiar_texto_seguro(mensaje_raw)
+    norm = _normalizar_texto_chileno(limpio)
+    dic = _cargar_diccionario_local()
+    urls_map = dic.get("urls") or {}
+    verbos_abrir = dic.get("verbo_abrir") or []
+    modismos = dic.get("modismos_respuesta") or {}
+
+    for clave_m, resp_m in modismos.items():
+        if norm == clave_m or norm.startswith(clave_m + " "):
+            _HISTORIAL_CHAT_LOCAL.insert(0, {"u": limpio, "a": resp_m})
+            del _HISTORIAL_CHAT_LOCAL[12:]
+            return {"respuesta": resp_m, "accion": None}
+
+    # Detectar apertura de plataformas o apps (incluyendo typos y chilenismos)
+    tiene_verbo_abrir = any(re.search(rf"\b{re.escape(v)}\b", norm) for v in verbos_abrir) or "abrir" in norm or "abre" in norm
+    url_detectada = None
+    for alias, destino in urls_map.items():
+        if re.search(rf"\b{re.escape(alias)}\b", norm):
+            url_detectada = destino
+            break
+
+    if not url_detectada and tiene_verbo_abrir and urls_map:
+        candidatos = list(urls_map.keys())
+        for tok in norm.split():
+            if len(tok) >= 4:
+                match = difflib.get_close_matches(tok, candidatos, n=1, cutoff=0.72)
+                if match:
+                    url_detectada = urls_map[match[0]]
+                    break
+
+    if url_detectada:
+        accion_url = {"tipo": "abrir_url_pc", "url": url_detectada, "categoria": "web"}
+        _registrar_accion_historial(accion_url, origen)
+        await manager.broadcast({"tipo": "ejecutar_en_host", "accion": accion_url})
+        resp = f"Listo, abriendo {url_detectada} en tu PC al tiro."
+        _HISTORIAL_CHAT_LOCAL.insert(0, {"u": limpio, "a": resp})
+        del _HISTORIAL_CHAT_LOCAL[12:]
+        return {"respuesta": resp, "accion": accion_url}
+
+    # Controles rapidos de audio y sistema
+    accion_rapida = None
+    if any(k in norm for k in ["sube el volumen", "sube volumen", "subele", "mas volumen", "mas audio"]):
+        accion_rapida = {"tipo": "audio_control", "cmd": "vol_up"}
+    elif any(k in norm for k in ["baja el volumen", "baja volumen", "bajale", "menos volumen", "menos audio"]):
+        accion_rapida = {"tipo": "audio_control", "cmd": "vol_down"}
+    elif any(k in norm for k in ["mutear", "mutea", "silencia el pc", "calla el pc"]):
+        accion_rapida = {"tipo": "audio_control", "cmd": "mute"}
+    elif any(k in norm for k in ["pausa", "play pausa", "dale play", "para la musica"]):
+        accion_rapida = {"tipo": "audio_control", "cmd": "play_pause"}
+    elif any(k in norm for k in ["modo cine", "modo pelicula", "a ver peli"]):
+        accion_rapida = {"tipo": "abrir_url_pc", "url": "https://www.primevideo.com", "categoria": "web"}
+    elif any(k in norm for k in ["modo trabajo", "modo pega", "escritorio"]):
+        accion_rapida = {"tipo": "show_desktop"}
+    elif any(k in norm for k in ["bloquea el pc", "bloquear pc", "bloquear equipo"]):
+        accion_rapida = {"tipo": "lock_pc"}
+
+    if accion_rapida:
+        _registrar_accion_historial(accion_rapida, origen)
+        await manager.broadcast({"tipo": "ejecutar_en_host", "accion": accion_rapida})
+        resp = "Comando enviado al PC al tiro."
+        _HISTORIAL_CHAT_LOCAL.insert(0, {"u": limpio, "a": resp})
+        del _HISTORIAL_CHAT_LOCAL[12:]
+        return {"respuesta": resp, "accion": accion_rapida}
+
+    # Respaldo conversacional con Ollama local
+    resp_ollama = await _consultar_ollama_local(limpio)
+    if resp_ollama:
+        _HISTORIAL_CHAT_LOCAL.insert(0, {"u": limpio, "a": resp_ollama})
+        del _HISTORIAL_CHAT_LOCAL[12:]
+        return {"respuesta": resp_ollama, "accion": None}
+
+    fallback_msg = (
+        f"Recibí '{limpio}'. Ya puedo abrir sitios/apps (como Prime Video, YouTube o WhatsApp) y controlar volumen/PC al instante; "
+        "para charla abierta con IA, verifica que tu Ollama esté corriendo en el puerto 11434."
+    )
+    return {"respuesta": fallback_msg, "accion": None}
+
+@app.get("/api/historial-comandos")
+async def obtener_historial_comandos():
+    return {"ok": True, "historial": _HISTORIAL_ACCIONES_LOCAL}
+
+@app.get("/api/diagnostico")
+async def obtener_diagnostico_sistema():
+    cfg = _cargar_voice_config_seguro()
+    return {
+        "ok": True,
+        "voces_configuradas_fish": len(cfg.get("voces_fish") or []),
+        "modelo_fish": cfg.get("fish_modelo") or "s2.1-pro-free",
+        "historial_acciones": len(_HISTORIAL_ACCIONES_LOCAL),
+        "turnos_chat_memoria": len(_HISTORIAL_CHAT_LOCAL),
+    }
+
+@app.post("/api/leer-texto")
+@app.post("/leer-texto")
+async def leer_texto_en_voz(payload: Dict[str, Any]):
+    texto = limpiar_texto_seguro(payload.get("texto") or payload.get("text") or payload.get("mensaje") or "")
+    voz = str(payload.get("voz") or payload.get("voice") or "").strip()
+    if not texto:
+        return JSONResponse({"ok": False, "error": "Texto vacio para leer"}, status_code=400)
+
+    origen = str(payload.get("origen") or "").strip().upper()
+    evento = {
+        "tipo": "leer_texto",
+        "texto": texto,
+        "voz": voz,
+        "origen": origen,
+    }
+    await manager.broadcast(evento)
+    return {"ok": True, "enviado": True, "caracteres": len(texto), "voz": voz or "activa"}
